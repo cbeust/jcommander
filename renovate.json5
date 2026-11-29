@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "schedule": ["after 6am and before 10pm every weekday"],
+  "timezone": "Europe/Berlin",
+  "labels": ["dependencies"],
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      "description": "Group Gradle and Gradle wrapper updates",
+      "matchManagers": ["gradle", "gradle-wrapper"],
+      "groupName": "Gradle"
+    }
+  ]
+}
