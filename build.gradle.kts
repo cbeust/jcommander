@@ -49,8 +49,8 @@ plugins {
     `java-library`
     `maven-publish`
     signing
-    id("biz.aQute.bnd.builder") version "7.4.0"
-    id("org.openrewrite.rewrite") version "7.39.0"
+    id("biz.aQute.bnd.builder") version "7.5.0"
+    id("org.openrewrite.rewrite") version "7.41.0"
 }
 
 rewrite {
@@ -78,10 +78,10 @@ tasks {
 }
 
 dependencies {
-    listOf("org.testng:testng:7.0.0", "com.fasterxml.jackson.core:jackson-core:2.13.1",
-        "com.fasterxml.jackson.core:jackson-annotations:2.13.1")
+    listOf("org.testng:testng:7.12.0", "com.fasterxml.jackson.core:jackson-core:2.23.0",
+        "com.fasterxml.jackson.core:jackson-annotations:2.23")
             .forEach { testImplementation(it) }
-    rewrite("org.openrewrite.recipe:rewrite-migrate-java:3.22.0")
+    rewrite("org.openrewrite.recipe:rewrite-migrate-java:3.42.1")
 }
 
 tasks.withType<JavaCompile> {
