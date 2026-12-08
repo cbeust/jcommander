@@ -434,7 +434,9 @@ public class JCommander {
     }
 
     /**
-     * Expand compact dynamic parameters and option separators.
+     * Expand the command line parameters to take @ parameters into account.
+     * When @ is encountered, the content of the file that follows is inserted
+     * in the command line.
      *
      * @param originalArgv the original command line parameters
      * @return the new and enriched command line parameters
