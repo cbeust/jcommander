@@ -434,9 +434,7 @@ public class JCommander {
     }
 
     /**
-     * Expand the command line parameters to take @ parameters into account.
-     * When @ is encountered, the content of the file that follows is inserted
-     * in the command line.
+     * Expand compact dynamic parameters and option separators.
      *
      * @param originalArgv the original command line parameters
      * @return the new and enriched command line parameters
@@ -721,19 +719,19 @@ public class JCommander {
             // 
             if (arg.startsWith("@") && options.expandAtSign) {
                 String fileName = arg.substring(1);
-                List<String> fileArgs = readFile(fileName);
+                String[] fileArgs = expandArgs(readFile(fileName).toArray(String[]::new));
                 
                 // Create a new array to hold the expanded arguments
-                String[] newArgs = new String[args.length + fileArgs.size() - 1];
+                String[] newArgs = new String[args.length + fileArgs.length - 1];
 
                 // Copy the existing arguments before the '@' argument
                 System.arraycopy(args, 0, newArgs, 0, i);
 
                 // Copy the arguments from the file
-                System.arraycopy(fileArgs.toArray(), 0, newArgs, i, fileArgs.size());
+                System.arraycopy(fileArgs, 0, newArgs, i, fileArgs.length);
 
                 // Copy the remaining arguments after the '@' argument
-                System.arraycopy(args, i + 1, newArgs, i + fileArgs.size(), args.length - i - 1);
+                System.arraycopy(args, i + 1, newArgs, i + fileArgs.length, args.length - i - 1);
 
                 args = newArgs;
                 continue;
