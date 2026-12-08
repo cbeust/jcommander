@@ -606,6 +606,28 @@ public class JCommanderTest {
         Assert.assertEquals(args1.groups, "a group name with blanks");
     }
 
+    @Test
+    public void atFileSupportsCompactOptions() throws IOException {
+        @Parameters(separators = "=")
+        class FileArgs {
+            @DynamicParameter(names = "-D")
+            Map<String, String> definitions = new HashMap<>();
+
+            @Parameter(names = "--label")
+            String label;
+        }
+        Path file = Files.createTempFile("JCommander", null);
+        try {
+            Files.write(file, List.of("-Dtheme=dark", "--label=nightly"));
+            FileArgs options = new FileArgs();
+            JCommander.newBuilder().addObject(options).build().parse("@" + file.toAbsolutePath());
+            Assert.assertEquals(options.definitions, Map.of("theme", "dark"));
+            Assert.assertEquals(options.label, "nightly");
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
     public void atFileCanContainEmptyLines() throws IOException {
         File f = File.createTempFile("JCommander", null);
         f.deleteOnExit();
