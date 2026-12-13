@@ -79,7 +79,7 @@ public final class EnvironmentVariableDefaultProvider implements IDefaultProvide
      */
     EnvironmentVariableDefaultProvider(final String environmentVariableName, final String optionPrefixes, final Function<String, String> resolver) {
         this.environmentVariableValue = resolver.apply(environmentVariableName);
-        this.optionPrefixesPattern = requireNonNull(optionPrefixes);
+        this.optionPrefixesPattern = Pattern.quote(requireNonNull(optionPrefixes));
     }
 
     @Override

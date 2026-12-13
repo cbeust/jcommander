@@ -79,4 +79,19 @@ public final class EnvironmentVariableDefaultProviderTest {
 		assertEquals(doubleQuotedValue, "AB C");
 	}
 
+    @Test
+    public void shouldTreatOptionPrefixesAsLiteralCharacters() {
+        IDefaultProvider dashLast = new EnvironmentVariableDefaultProvider(null, "/-",
+                name -> "--foo bar /baz qux");
+
+        assertEquals(dashLast.getDefaultValueFor("--foo"), "bar");
+        assertEquals(dashLast.getDefaultValueFor("/baz"), "qux");
+
+        IDefaultProvider dashInMiddle = new EnvironmentVariableDefaultProvider(null, "+-/",
+                name -> "--dir .config +flag");
+
+        assertEquals(dashInMiddle.getDefaultValueFor("--dir"), ".config");
+        assertEquals(dashInMiddle.getDefaultValueFor("+flag"), "true");
+    }
+
 }
