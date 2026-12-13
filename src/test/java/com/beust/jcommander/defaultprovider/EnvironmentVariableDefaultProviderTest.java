@@ -51,6 +51,16 @@ public final class EnvironmentVariableDefaultProviderTest {
     }
 
     @Test
+    public void shouldKeepPrefixCharactersInsideUnquotedValue() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--host my-server --file conf/app.yml --flag");
+
+        assertEquals(provider.getDefaultValueFor("--host"), "my-server");
+        assertEquals(provider.getDefaultValueFor("--file"), "conf/app.yml");
+        assertEquals(provider.getDefaultValueFor("--flag"), "true");
+    }
+
+    @Test
     public void shouldMatchFlagAtEndOfInput() {
         IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-",
                 name -> "--foobar value --foo");
