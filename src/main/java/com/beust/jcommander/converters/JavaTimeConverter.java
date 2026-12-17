@@ -9,7 +9,7 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Base class for all {@link java.time} converters.
+ * Base class for {@link java.time} converters.
  *
  * @param <T> concrete type to parse into
  */
