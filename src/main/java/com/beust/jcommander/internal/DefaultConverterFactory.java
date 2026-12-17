@@ -23,6 +23,7 @@ import com.beust.jcommander.IStringConverterFactory;
 import com.beust.jcommander.converters.BigDecimalConverter;
 import com.beust.jcommander.converters.BooleanConverter;
 import com.beust.jcommander.converters.DoubleConverter;
+import com.beust.jcommander.converters.DurationConverter;
 import com.beust.jcommander.converters.FileConverter;
 import com.beust.jcommander.converters.FloatConverter;
 import com.beust.jcommander.converters.ISO8601DateConverter;
@@ -34,6 +35,7 @@ import com.beust.jcommander.converters.LocalTimeConverter;
 import com.beust.jcommander.converters.LongConverter;
 import com.beust.jcommander.converters.OffsetDateTimeConverter;
 import com.beust.jcommander.converters.OffsetTimeConverter;
+import com.beust.jcommander.converters.PeriodConverter;
 import com.beust.jcommander.converters.StringConverter;
 import com.beust.jcommander.converters.PathConverter;
 import com.beust.jcommander.converters.URIConverter;
@@ -43,12 +45,14 @@ import com.beust.jcommander.converters.ZonedDateTimeConverter;
 import java.io.File;
 import java.lang.NoClassDefFoundError;
 import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.OffsetTime;
+import java.time.Period;
 import java.time.ZonedDateTime;
 import java.util.Date;
 import java.net.URI;
@@ -81,12 +85,14 @@ public class DefaultConverterFactory implements IStringConverterFactory {
     classConverters.put(URI.class, URIConverter.class);
     classConverters.put(URL.class, URLConverter.class);
 
+    classConverters.put(Duration.class, DurationConverter.class);
     classConverters.put(Instant.class, InstantConverter.class);
     classConverters.put(LocalDate.class, LocalDateConverter.class);
     classConverters.put(LocalDateTime.class, LocalDateTimeConverter.class);
     classConverters.put(LocalTime.class, LocalTimeConverter.class);
     classConverters.put(OffsetDateTime.class, OffsetDateTimeConverter.class);
     classConverters.put(OffsetTime.class, OffsetTimeConverter.class);
+    classConverters.put(Period.class, PeriodConverter.class);
     classConverters.put(ZonedDateTime.class, ZonedDateTimeConverter.class);
 
     try {

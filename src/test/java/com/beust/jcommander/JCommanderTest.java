@@ -39,12 +39,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.time.OffsetTime;
+import java.time.Period;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.*;
@@ -1602,17 +1604,20 @@ public class JCommanderTest {
     @Test
     public void javaTimeTest() {
         String[] argv = {
+                "-d", "PT1M30S",
                 "-i", "0",
                 "-ld", "1970-01-12",
                 "-ldt", "1970-01-12T11:15:09.000000333",
                 "-lt", "11:15:09.000000333",
                 "-odt", "1970-01-12T11:15:09.000000333+01:00",
                 "-ot", "11:15:09.000000333+01:00",
+                "-p", "P1Y2M3D",
                 "-zdt", "1970-01-12T11:15:09.000000333Z"
         };
         JavaTimeParameters params = new JavaTimeParameters();
         JCommander.newBuilder().addObject(params).build().parse(argv);
 
+        Assert.assertEquals(params.duration, Duration.ofSeconds(90), "Duration parsed incorrectly");
         Assert.assertEquals(params.instant, Instant.EPOCH, "Instant parsed incorrectly");
 
         LocalDate localDate = LocalDate.of(1970, 1, 12);
@@ -1629,6 +1634,8 @@ public class JCommanderTest {
 
         OffsetTime offsetTime = OffsetTime.of(localTime, zoneOffset);
         Assert.assertEquals(params.offsetTime, offsetTime, "OffsetTime parsed incorrectly");
+
+        Assert.assertEquals(params.period, Period.of(1, 2, 3), "Period parsed incorrectly");
 
         ZonedDateTime zonedDateTime = ZonedDateTime.of(localDate, localTime, ZoneOffset.UTC);
         Assert.assertEquals(params.zonedDateTime, zonedDateTime, "ZonedDateTime parsed incorrectly");
