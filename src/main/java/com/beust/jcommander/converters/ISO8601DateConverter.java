@@ -32,19 +32,20 @@ import java.util.Date;
  */
 public class ISO8601DateConverter extends BaseConverter<Date> {
 
-  private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
+  private static final String DATE_PATTERN = "yyyy-MM-dd";
 
   public ISO8601DateConverter(String optionName) {
     super(optionName);
   }
 
   public Date convert(String value) {
+    // A per-call formatter: SimpleDateFormat is not thread-safe, and a shared
+    // one, static or not, would be a hazard between threads.
+    SimpleDateFormat dateFormat = new SimpleDateFormat(DATE_PATTERN);
     try {
-      synchronized (DATE_FORMAT) {
-        return DATE_FORMAT.parse(value);
-      }
+      return dateFormat.parse(value);
     } catch (ParseException pe) {
-      throw new ParameterException(getErrorString(value, "an ISO-8601 formatted date (%s)".formatted(DATE_FORMAT.toPattern())));
+      throw new ParameterException(getErrorString(value, "an ISO-8601 formatted date (%s)".formatted(DATE_PATTERN)));
     }
   }
 }
