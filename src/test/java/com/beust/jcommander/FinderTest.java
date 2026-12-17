@@ -160,6 +160,57 @@ public class FinderTest {
     Assert.assertEquals(a.param, "foo");
   }
 
+  public void abbreviatedOptionsPreferExactMatch() {
+    class Arg {
+      @Parameter(names = "--debug")
+      private boolean debug;
+      @Parameter(names = "--debug-level")
+      private String debugLevel;
+    }
+    Arg a = new Arg();
+    JCommander jc = new JCommander(a);
+    jc.setAllowAbbreviatedOptions(true);
+    jc.parse("--debug", "--debug-level", "3");
+    Assert.assertTrue(a.debug);
+    Assert.assertEquals(a.debugLevel, "3");
+  }
+
+  public void abbreviatedOptionsPreferExactMatchCaseInsensitive() {
+    class Arg {
+      @Parameter(names = "--debug")
+      private boolean debug;
+      @Parameter(names = "--debug-level")
+      private String debugLevel;
+    }
+    Arg a = new Arg();
+    JCommander jc = new JCommander(a);
+    jc.setCaseSensitiveOptions(false);
+    jc.setAllowAbbreviatedOptions(true);
+    jc.parse("--DEBUG");
+    Assert.assertTrue(a.debug);
+  }
+
+  public void abbreviationMatchingSeveralNamesOfSameOption() {
+    class Arg {
+      @Parameter(names = { "--param", "--parameter" })
+      private String param;
+    }
+    Arg a = new Arg();
+    JCommander jc = new JCommander(a);
+    jc.setAllowAbbreviatedOptions(true);
+    jc.parse("--par", "foo");
+    Assert.assertEquals(a.param, "foo");
+  }
+
+  public void abbreviatedCommandPrefersExactMatch() {
+    JCommander jc = new JCommander(new Object());
+    jc.setAllowAbbreviatedOptions(true);
+    jc.addCommand("build", new Object());
+    jc.addCommand("build-all", new Object());
+    jc.parse("build");
+    Assert.assertEquals(jc.getParsedCommand(), "build");
+  }
+
   @Test(enabled = false)
   public static void main(String[] args) throws Exception {
     new FinderTest().ambiguousAbbreviatedOptionsCaseInsensitive();
