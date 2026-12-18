@@ -1,8 +1,11 @@
 package com.beust.jcommander;
 
+import com.beust.jcommander.internal.Maps;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Map;
 
 /**
  * Encapsulates the operations common to @Parameter and @DynamicParameter
@@ -108,10 +111,22 @@ public class WrappedParameter {
   }
 
   private void callPut(Object object, Parameterized parameterized, String key, String value) {
+    Object target = parameterized.get(object);
+    if (target == null) {
+      Map<String, String> map = Maps.newLinkedHashMap();
+      if (!parameterized.getType().isInstance(map)) {
+        throw new ParameterException("Initialize @DynamicParameter " + parameterized.getName()
+            + " of type " + parameterized.getType().getName() + " explicitly.");
+      }
+      map.put(key, value);
+      parameterized.set(object, map);
+      return;
+    }
+
     try {
       Method m;
       m = findPut(parameterized.getType());
-      m.invoke(parameterized.get(object), key, value);
+      m.invoke(target, key, value);
     } catch (SecurityException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
       e.printStackTrace();
     }

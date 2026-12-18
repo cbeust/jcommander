@@ -1,10 +1,14 @@
 package com.beust.jcommander.dynamic;
 
+import com.beust.jcommander.DynamicParameter;
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterException;
 import com.beust.jcommander.internal.Maps;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.util.Map;
+import java.util.TreeMap;
 
 @Test
 public class DynamicParameterTest {
@@ -32,6 +36,43 @@ public class DynamicParameterTest {
 
   public void simpleWithoutSpaces() {
     simple("-Da=b", "-Dc=d");
+  }
+
+  private static class RequiredAttributes {
+    @DynamicParameter(names = {"-t", "--attribute"}, required = true)
+    private Map<String, String> attributes;
+  }
+
+  public void initializesMapOnFirstAssignment() {
+    RequiredAttributes args = new RequiredAttributes();
+    JCommander jc = new JCommander(args);
+    StringBuilder usage = new StringBuilder();
+    jc.getUsageFormatter().usage(usage);
+    Assert.assertNull(args.attributes);
+    Assert.assertTrue(usage.toString().contains("Syntax: -tkey=value"));
+    Assert.assertFalse(usage.toString().contains("Default: {}"));
+
+    jc.parse("-tfirst=one", "--attribute", "second=two", "-tfirst=updated");
+    Assert.assertEquals(args.attributes, Map.of("first", "updated", "second", "two"));
+  }
+
+  public void omittedRequiredMapStaysNull() {
+    RequiredAttributes args = new RequiredAttributes();
+    Assert.assertThrows(ParameterException.class, () -> new JCommander(args).parse());
+    Assert.assertNull(args.attributes);
+  }
+
+  public void incompatibleMapTypeRequiresExplicitInitialization() {
+    class Args {
+      @DynamicParameter(names = "-t")
+      private TreeMap<String, String> attributes;
+    }
+    Args args = new Args();
+    ParameterException error = Assert.expectThrows(ParameterException.class,
+        () -> new JCommander(args).parse("-tkey=value"));
+    Assert.assertTrue(error.getMessage().contains("attributes"));
+    Assert.assertTrue(error.getMessage().contains("TreeMap"));
+    Assert.assertNull(args.attributes);
   }
 
   public void usage() {
