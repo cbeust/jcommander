@@ -680,6 +680,26 @@ public class JCommanderTest {
         Assert.assertEquals(args.set, Set.of(1, 2, 3));
     }
 
+    public void handleSortedSetWithoutConverter() {
+        class Args {
+            @Parameter(names = "-s")
+            public SortedSet<Integer> set;
+        }
+        Args args = new Args();
+        JCommander.newBuilder().addObject(args).build().parse("-s", "3,1,2");
+        Assert.assertEquals(args.set, new TreeSet<>(List.of(1, 2, 3)));
+    }
+
+    public void handleRepeatedLinkedHashSetOption() {
+        class Args {
+            @Parameter(names = "-s")
+            public LinkedHashSet<Integer> set;
+        }
+        Args args = new Args();
+        JCommander.newBuilder().addObject(args).build().parse("-s", "3", "-s", "1,2");
+        Assert.assertEquals(new ArrayList<>(args.set), List.of(3, 1, 2));
+    }
+
     private static final List<String> V = List.of("a", "b", "c", "d");
 
     @DataProvider

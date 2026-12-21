@@ -203,7 +203,7 @@ public class ParameterDescription {
 
   private boolean isMultiOption() {
     Class<?> fieldType = parameterized.getType();
-    return fieldType.equals(List.class) || fieldType.equals(Set.class)
+    return Collection.class.isAssignableFrom(fieldType)
         || parameterized.isDynamicParameter();
   }
 

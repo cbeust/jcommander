@@ -1408,16 +1408,7 @@ public class JCommander {
 
         IStringConverter<?> converter = null;
         if (type.isAssignableFrom(List.class) || type.isAssignableFrom(Set.class)) {
-            // If a list converter was specified, pass the value to it for direct conversion
-            converter = tryInstantiateConverter(optionName, annotation.listConverter());
-        }
-        if ((type.isAssignableFrom(List.class) || type.isAssignableFrom(Set.class)) && converter == null) {
-            // No list converter: use the single value converter and pass each parsed value to it individually
-            final IParameterSplitter splitter = tryInstantiateConverter(null, annotation.splitter());
-            converter = new DefaultListConverter(splitter, value1 -> {
-                final Type genericType = parameterized.findFieldGenericType();
-                return convertValue(parameterized, genericType instanceof Class c ? c : String.class, null, value1);
-            });
+            converter = collectionConverter(parameterized, annotation, optionName);
         }
 
         if (converter == null) {
@@ -1426,6 +1417,10 @@ public class JCommander {
         if (converter == null) {
             converter = findConverterInstance(annotation, type, optionName);
         }
+        if (converter == null && Collection.class.isAssignableFrom(type)) {
+            // Other collection types (e.g. SortedSet, LinkedHashSet) without a converter of their own
+            converter = collectionConverter(parameterized, annotation, optionName);
+        }
         if (converter == null && type.isEnum()) {
             converter = new EnumConverter(optionName, type);
         }
@@ -1433,6 +1428,21 @@ public class JCommander {
             converter = new StringConverter();
         }
         return converter.convert(value);
+    }
+
+    private IStringConverter<?> collectionConverter(final Parameterized parameterized, Parameter annotation,
+            String optionName) {
+        // If a list converter was specified, pass the value to it for direct conversion
+        IStringConverter<?> converter = tryInstantiateConverter(optionName, annotation.listConverter());
+        if (converter == null) {
+            // No list converter: use the single value converter and pass each parsed value to it individually
+            final IParameterSplitter splitter = tryInstantiateConverter(null, annotation.splitter());
+            converter = new DefaultListConverter(splitter, value1 -> {
+                final Type genericType = parameterized.findFieldGenericType();
+                return convertValue(parameterized, genericType instanceof Class c ? c : String.class, null, value1);
+            });
+        }
+        return converter;
     }
 
     private static <T> T tryInstantiateConverter(String optionName, Class<T> converterClass) {
