@@ -687,7 +687,7 @@ public class JCommanderTest {
         }
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("-s", "3,1,2");
-        Assert.assertEquals(args.set, new TreeSet<>(List.of(1, 2, 3)));
+        Assert.assertEquals(args.set, Set.of(1, 2, 3));
     }
 
     public void handleRepeatedLinkedHashSetOption() {
