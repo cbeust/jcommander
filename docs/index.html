@@ -1603,7 +1603,7 @@ file3</code></pre>
 </div>
 </div>
 <div class="paragraph">
-<p>then you need to define your parameter with the arity attribute and make that parameter a <code>List&lt;String&gt;</code>:</p>
+<p>then you can define your parameter with the arity attribute and use a list, such as <code>List&lt;String&gt;</code>:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1615,7 +1615,16 @@ private List&lt;String&gt; pairs;</code></pre>
 <p>You don&#8217;t need to specify an arity for parameters of type <code>boolean</code> or <code>Boolean</code> (which have a default arity of 0) and of types <code>String</code>, <code>Integer</code>, <code>int</code>, <code>Long</code> and <code>long</code> (which have a default arity of 1).</p>
 </div>
 <div class="paragraph">
-<p>Also, note that only <code>List&lt;String&gt;</code> is allowed for parameters that define an arity. You will have to convert these values yourself if the parameters you need are of type <code>Integer</code> or other (this limitation is due to Java&#8217;s erasure).</p>
+<p>JCommander can also convert each list element to its declared type when a corresponding converter is available. For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Parameter(names = "-numbers", arity = 2)
+private List&lt;Integer&gt; numbers;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Passing <code>-numbers 1 2 -numbers 3 4</code> produces a list containing the four integers in that order. Arity specifies how many arguments are consumed per occurrence of the option. A list does not group those arguments into a separate object for each occurrence. If your application needs pairs or other groups, collect the values in order and assemble the groups after parsing.</p>
 </div>
 </div>
 <div class="sect2">

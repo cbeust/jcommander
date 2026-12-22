@@ -716,7 +716,7 @@ If some of your parameters require more than one value, such as the following ex
 $ java Main -pairs slave master foo.xml
 ----
 
-then you need to define your parameter with the arity attribute and make that parameter a `List<String>`:
+then you can define your parameter with the arity attribute and use a list, such as `List<String>`:
 
 [source,java]
 ----
@@ -726,7 +726,15 @@ private List<String> pairs;
 
 You don't need to specify an arity for parameters of type `boolean` or `Boolean` (which have a default arity of 0) and of types `String`, `Integer`, `int`, `Long` and `long` (which have a default arity of 1).
 
-Also, note that only `List<String>` is allowed for parameters that define an arity. You will have to convert these values yourself if the parameters you need are of type `Integer` or other (this limitation is due to Java's erasure).
+JCommander can also convert each list element to its declared type when a corresponding converter is available. For example:
+
+[source,java]
+----
+@Parameter(names = "-numbers", arity = 2)
+private List<Integer> numbers;
+----
+
+Passing `-numbers 1 2 -numbers 3 4` produces a list containing the four integers in that order. Arity specifies how many arguments are consumed per occurrence of the option. A list does not group those arguments into a separate object for each occurrence. If your application needs pairs or other groups, collect the values in order and assemble the groups after parsing.
 
 === Variable arities
 
