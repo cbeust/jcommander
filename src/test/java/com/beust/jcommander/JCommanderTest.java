@@ -609,6 +609,22 @@ public class JCommanderTest {
     }
 
     @Test
+    public void atFileIgnoresWhitespaceAroundLines() throws IOException {
+        Path file = Files.createTempFile("JCommander", null);
+        try {
+            Files.write(file, List.of("  -verbose 2", "-debug ", "\t", "-groups g "));
+            Args1 args1 = new Args1();
+            JCommander.newBuilder().addObject(args1).build().parse("@" + file.toAbsolutePath());
+            Assert.assertEquals(args1.verbose.intValue(), 2);
+            Assert.assertTrue(args1.debug);
+            Assert.assertEquals(args1.groups, "g");
+            Assert.assertEquals(args1.parameters, List.of());
+        } finally {
+            Files.deleteIfExists(file);
+        }
+    }
+
+    @Test
     public void atFileSupportsCompactOptions() throws IOException {
         @Parameters(separators = "=")
         class FileArgs {
