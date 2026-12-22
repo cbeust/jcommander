@@ -127,7 +127,9 @@ public @interface Parameter {
   boolean help() default false;
   
   /**
-   * If true, this parameter can not be overwritten through a file or another appearance of the parameter
+   * If true, this parameter can not be overwritten through a file or another appearance of the parameter,
+   * even when {@link JCommander.Builder#allowParameterOverwriting(boolean)} is set.
+   * A collection or dynamic parameter is not affected and keeps collecting its values.
    * @return nc
    */
   boolean forceNonOverwritable() default false;

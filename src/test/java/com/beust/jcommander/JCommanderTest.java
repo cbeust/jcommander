@@ -1255,6 +1255,67 @@ public class JCommanderTest {
         Assert.assertEquals(jc.getUnknownOptions(), Lists.newArrayList("-a", "foo"));
     }
 
+    public void forceNonOverwritableOptionCanBeSpecifiedOnce() {
+        class Arg {
+            @Parameter(names = "-x", forceNonOverwritable = true)
+            String x;
+        }
+        Arg a = new Arg();
+        JCommander.newBuilder().addObject(a).build().parse("-x", "1");
+        Assert.assertEquals(a.x, "1");
+    }
+
+    public void forceNonOverwritableOptionCanBeSpecifiedOnceWhenOverwritingIsAllowed() {
+        class Arg {
+            @Parameter(names = "-x", forceNonOverwritable = true)
+            String x;
+        }
+        Arg a = new Arg();
+        JCommander.newBuilder().addObject(a).allowParameterOverwriting(true).build().parse("-x", "1");
+        Assert.assertEquals(a.x, "1");
+    }
+
+    @Test(expectedExceptions = ParameterException.class,
+            expectedExceptionsMessageRegExp = "Can only specify option -x once\\.")
+    public void forceNonOverwritableOptionCannotBeRepeatedWhenOverwritingIsAllowed() {
+        class Arg {
+            @Parameter(names = "-x", forceNonOverwritable = true)
+            String x;
+        }
+        JCommander.newBuilder().addObject(new Arg()).allowParameterOverwriting(true).build()
+                .parse("-x", "1", "-x", "2");
+    }
+
+    public void forceNonOverwritableListOptionCollectsRepeatedValues() {
+        class Arg {
+            @Parameter(names = "-x", forceNonOverwritable = true)
+            List<String> x;
+        }
+        Arg a = new Arg();
+        JCommander.newBuilder().addObject(a).allowParameterOverwriting(true).build().parse("-x", "1", "-x", "2");
+        Assert.assertEquals(a.x, Arrays.asList("1", "2"));
+    }
+
+    public void optionCanBeRepeatedWhenOverwritingIsAllowed() {
+        class Arg {
+            @Parameter(names = "-x")
+            String x;
+        }
+        Arg a = new Arg();
+        JCommander.newBuilder().addObject(a).allowParameterOverwriting(true).build().parse("-x", "1", "-x", "2");
+        Assert.assertEquals(a.x, "2");
+    }
+
+    @Test(expectedExceptions = ParameterException.class,
+            expectedExceptionsMessageRegExp = "Can only specify option -x once\\.")
+    public void optionCannotBeRepeatedByDefault() {
+        class Arg {
+            @Parameter(names = "-x")
+            String x;
+        }
+        JCommander.newBuilder().addObject(new Arg()).build().parse("-x", "1", "-x", "2");
+    }
+
     /**
      * GITHUB-137.
      */

@@ -238,8 +238,8 @@ public class ParameterDescription {
     if(name == null) {
       name = wrappedParameter.names()[0];
     }
-    if (currentIndex == 00 && assigned && ! isMultiOption() && !jCommander.isParameterOverwritingAllowed()
-            || isNonOverwritableForced()) {
+    if (currentIndex == 0 && assigned && ! isMultiOption()
+            && (!jCommander.isParameterOverwritingAllowed() || isNonOverwritableForced())) {
       throw new ParameterException("Can only specify option " + name + " once.");
     }
 
