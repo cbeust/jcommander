@@ -159,4 +159,42 @@ public class PasswordTest {
         Assert.assertEquals(commander.getUnknownOptions(), List.of());
     }
 
+    @Test
+    public void multiplePasswordFieldsFollowedByUnknownOptions() {
+        PasswordAndPortArgs args = new PasswordAndPortArgs();
+        JCommander commander = JCommander.newBuilder()
+                .addObject(args)
+                .console(new StringBuilderConsole(new StringBuilder()))
+                .acceptUnknownOptions(true)
+                .build();
+        commander.parse("first.password", "secretvalue1", "second.password", "secretvalue2",
+                "service.host", "localhost", "--port", "8080");
+
+        Assert.assertEquals(args.firstPassword, "secretvalue1");
+        Assert.assertEquals(args.secondPassword, "secretvalue2");
+        Assert.assertEquals(args.port, 8080);
+        Assert.assertEquals(commander.getUnknownOptions(), List.of("service.host", "localhost"));
+    }
+
+    public static class PasswordAndMainParameterArgs {
+        @Parameter(names = "--password", password = true)
+        public String password;
+
+        @Parameter
+        public List<String> files;
+    }
+
+    @Test
+    public void passwordFollowedByMainParameters() {
+        PasswordAndMainParameterArgs args = new PasswordAndMainParameterArgs();
+        JCommander.newBuilder()
+                .addObject(args)
+                .console(new StringBuilderConsole(new StringBuilder()))
+                .build()
+                .parse("--password", "secretvalue", "a.txt", "b.txt");
+
+        Assert.assertEquals(args.password, "secretvalue");
+        Assert.assertEquals(args.files, List.of("a.txt", "b.txt"));
+    }
+
 }

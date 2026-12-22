@@ -929,18 +929,15 @@ public class JCommander {
      * @return the number of options that were processed.
      */
     private int processPassword(String[] args, int index, ParameterDescription pd, boolean validate) {
-        final int passwordArity = determineArity(args, index, pd, DEFAULT_VARIABLE_ARITY);
-        if (passwordArity == 0) {
+        if (index + 1 == args.length || isNamedOption(args[index + 1])) {
             // password option with password not specified, use the Console to retrieve the password
             char[] password = readPassword(pd.getDescription(), pd.getParameter().echoInput());
             pd.addValue(new String(password));
             requiredFields.remove(pd.getParameterized());
             return 1;
-        } else if (passwordArity == 1) {
-            // password option with password specified
-            return processFixedArity(args, index, pd, validate, List.class, 1);
         } else {
-            throw new ParameterException("Password parameter must have at most 1 argument.");
+            // password option with password specified, the arguments after it are not part of the password
+            return processFixedArity(args, index, pd, validate, List.class, 1);
         }
     }
 
