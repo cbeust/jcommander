@@ -576,8 +576,10 @@ public class JCommander {
             String line;
             // Read through file one line at time. Print line # and line
             while ((line = bufRead.readLine()) != null) {
+                // Leading or trailing blanks would otherwise end up as empty arguments
+                line = line.trim();
                 // Allow empty lines and # comments in these at files
-                if (!line.isEmpty() && !line.trim().startsWith("#")) {
+                if (!line.isEmpty() && !line.startsWith("#")) {
                     result.addAll(List.of(line.split("\\s", 2)));
                 }
             }
