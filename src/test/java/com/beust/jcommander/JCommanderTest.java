@@ -1481,6 +1481,27 @@ public class JCommanderTest {
         jc.parse(argv);
     }
 
+    static class FailingValueValidator implements IValueValidator<String> {
+        FailingValueValidator() {
+            throw new IllegalStateException("Cannot initialize validator");
+        }
+
+        @Override
+        public void validate(String name, String value) {}
+    }
+
+    @Test
+    public void valueValidatorConstructorFailure() {
+        class Args {
+            @Parameter(names = "-v", validateValueWith = FailingValueValidator.class)
+            String value;
+        }
+
+        ParameterException error = Assert.expectThrows(ParameterException.class,
+                () -> JCommander.newBuilder().addObject(new Args()).build().parse("-v", "text"));
+        Assert.assertTrue(error.getCause().getCause() instanceof IllegalStateException);
+    }
+
     static class MvParameters {
         @SubParameter(order = 0)
         String from;
