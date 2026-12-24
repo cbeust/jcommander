@@ -493,24 +493,14 @@ public class JCommander {
                 ? key.getName()
                 : Strings.toLowerCase(key.getName());
         if (options.allowAbbreviatedOptions) {
-            if (kn.startsWith(arg)) return true;
-        } else {
-            ParameterDescription pd = descriptions.get(key);
-            if (pd != null) {
-                // It's an option. If the option has a separator (e.g. -author==foo) then
-                // we only do a beginsWith match
-                String separator = getSeparatorFor(arg);
-                if (! " ".equals(separator)) {
-                    if (arg.startsWith(kn)) return true;
-                } else {
-                    if (kn.equals(arg)) return true;
-                }
-            } else {
-                // It's a command do a strict equality check
-                if (kn.equals(arg)) return true;
-            }
+            return kn.startsWith(arg);
         }
-        return false;
+        if (kn.equals(arg)) {
+            return true;
+        }
+        // Looking up the separator scans the options. Only a proper prefix of the
+        // argument can need that lookup (e.g. -author in -author=foo).
+        return arg.startsWith(kn) && descriptions.containsKey(key) && !" ".equals(getSeparatorFor(arg));
     }
 
     private boolean isOption(String passedArg) {
