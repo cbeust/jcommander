@@ -35,7 +35,7 @@ public class BundleClassloaderTest {
     }
 
     @Test
-    public void testBundleAvailableFromDifferentClassLoader() throws ClassNotFoundException, InstantiationException, IllegalAccessException, IOException {
+    public void testBundleAvailableFromDifferentClassLoader() {
         LocaleTestHelper.withDefaultLocale(Locale.of("en", "US"), () -> {
             Object command = loadClassAndBundleWithIsolatedClassLoader(Command.class, "MyBundle_en_US.properties", String.join("\n",
                     "option = Option",
@@ -58,7 +58,7 @@ public class BundleClassloaderTest {
         });
     }
 
-    public Object loadClassAndBundleWithIsolatedClassLoader(Class<?> clazz, String bundleName, String bundle) throws IOException, InstantiationException, IllegalAccessException, ClassNotFoundException {
+    public Object loadClassAndBundleWithIsolatedClassLoader(Class<?> clazz, String bundleName, String bundle) throws IOException, ReflectiveOperationException {
 
         // build a classpath based on Java's system classpath
         final List<URL> classPath = new ArrayList<>();
@@ -79,7 +79,7 @@ public class BundleClassloaderTest {
         // force the requested class to be constructed within its own classloader
         final ClassLoader isolatedClassLoader = new IsolatedClassLoader(classPath.toArray(new URL[0]), clazz);
         final Class<?> isolatedClass = isolatedClassLoader.loadClass(clazz.getName());
-        return isolatedClass.newInstance();
+        return isolatedClass.getDeclaredConstructor().newInstance();
     }
 
     public static class IsolatedClassLoader extends URLClassLoader {

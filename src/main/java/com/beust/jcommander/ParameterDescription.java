@@ -311,12 +311,12 @@ public class ParameterDescription {
       Object objectValue = parameterized.get(object);
       try {
         if (objectValue == null) {
-          objectValue = type.newInstance();
+          objectValue = type.getDeclaredConstructor().newInstance();
           parameterized.set(object, objectValue);
         }
         wrappedParameter.addValue(parameterized, objectValue, value, sai.field);
         finalValue = objectValue;
-      } catch (InstantiationException | IllegalAccessException e) {
+      } catch (ReflectiveOperationException e) {
         throw new ParameterException("Couldn't instantiate " + type, e);
       }
     } else {
@@ -375,9 +375,9 @@ public class ParameterDescription {
       if (validator != NoValueValidator.class) {
         p("Validating value parameter:" + name + " value:" + value + " validator:" + validator);
       }
-      validator.newInstance().validate(name, value);
-    } catch (InstantiationException | IllegalAccessException e) {
-      throw new ParameterException("Can't instantiate validator:" + e);
+      validator.getDeclaredConstructor().newInstance().validate(name, value);
+    } catch (ReflectiveOperationException e) {
+      throw new ParameterException("Can't instantiate validator:" + validator, e);
     }
   }
 
