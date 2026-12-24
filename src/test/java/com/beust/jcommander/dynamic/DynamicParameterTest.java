@@ -7,8 +7,12 @@ import com.beust.jcommander.internal.Maps;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.Hashtable;
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.ConcurrentNavigableMap;
 
 @Test
 public class DynamicParameterTest {
@@ -62,16 +66,51 @@ public class DynamicParameterTest {
     Assert.assertNull(args.attributes);
   }
 
-  public void incompatibleMapTypeRequiresExplicitInitialization() {
+  public void initializesSortedAndConcurrentMaps() {
+    class Args {
+      @DynamicParameter(names = "-s")
+      private SortedMap<String, String> sorted;
+      @DynamicParameter(names = "-c")
+      private ConcurrentMap<String, String> concurrent;
+      @DynamicParameter(names = "-n")
+      private ConcurrentNavigableMap<String, String> navigable;
+    }
+    Args args = new Args();
+    new JCommander(args).parse("-sz=last", "-sa=first", "-ckey=value", "-nkey=value");
+    Assert.assertEquals(args.sorted.firstKey(), "a");
+    Assert.assertEquals(args.sorted.lastKey(), "z");
+    Assert.assertEquals(args.concurrent.get("key"), "value");
+    Assert.assertEquals(args.navigable.get("key"), "value");
+  }
+
+  public void initializesConcreteMapsAndPreservesExistingInstances() {
     class Args {
       @DynamicParameter(names = "-t")
-      private TreeMap<String, String> attributes;
+      private TreeMap<String, String> tree;
+      @DynamicParameter(names = "-h")
+      private Hashtable<String, String> table;
+    }
+    Args args = new Args();
+    new JCommander(args).parse("-tfirst=one", "-hkey=value");
+    Assert.assertEquals(args.table.get("key"), "value");
+    TreeMap<String, String> original = args.tree;
+    new JCommander(args).parse("-tsecond=two");
+    Assert.assertSame(args.tree, original);
+    Assert.assertEquals(args.tree, Map.of("first", "one", "second", "two"));
+  }
+
+  private interface CustomMap extends Map<String, String> {}
+
+  public void unsupportedMapRequiresExplicitInitialization() {
+    class Args {
+      @DynamicParameter(names = "-t")
+      private CustomMap attributes;
     }
     Args args = new Args();
     ParameterException error = Assert.expectThrows(ParameterException.class,
         () -> new JCommander(args).parse("-tkey=value"));
     Assert.assertTrue(error.getMessage().contains("attributes"));
-    Assert.assertTrue(error.getMessage().contains("TreeMap"));
+    Assert.assertTrue(error.getMessage().contains("CustomMap"));
     Assert.assertNull(args.attributes);
   }
 
