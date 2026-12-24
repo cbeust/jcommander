@@ -109,6 +109,22 @@ public class FinderTest {
     Assert.assertEquals(a.input, "value");
   }
 
+  public void optionPrefixDoesNotStopVariableArityWithoutASeparator() {
+    class Arg {
+      @Parameter(names = "--files", variableArity = true)
+      private List<String> files = new ArrayList<>();
+
+      @Parameter(names = "--format")
+      private String format;
+    }
+
+    Arg a = new Arg();
+    new JCommander(a).parse("--files", "--formatter", "test", "--format", "json");
+
+    Assert.assertEquals(a.files, List.of("--formatter", "test"));
+    Assert.assertEquals(a.format, "json");
+  }
+
   public void caseInsensitiveOptionStopsVariableArityWithTurkishDefaultLocale() {
     class Arg {
       @Parameter(names = "--files", variableArity = true)
