@@ -1389,6 +1389,118 @@ public class JCommanderTest {
         Assert.assertEquals(args.mainParameters.get(4), "theName");
     }
 
+    @Test
+    public void dashDashDynamicParameter() {
+        class Parameters {
+            @DynamicParameter(names = "-D")
+            public Map<String, String> properties = new HashMap<>();
+            @Parameter
+            public List<String> mainParameters = new ArrayList<>();
+        }
+
+        Parameters args = new Parameters();
+        JCommander.newBuilder().addObject(args).build().parse("-Da=1", "java", "--", "-Db=2", "Main");
+        Assert.assertEquals(args.properties, Map.of("a", "1"));
+        Assert.assertEquals(args.mainParameters, List.of("java", "-Db=2", "Main"));
+    }
+
+    @Test
+    public void dashDashSeparator() {
+        @Parameters(separators = "=")
+        class Args {
+            @Parameter(names = "--name")
+            public String name;
+            @Parameter
+            public List<String> mainParameters = new ArrayList<>();
+        }
+
+        Args args = new Args();
+        JCommander.newBuilder().addObject(args).build().parse("--name=a", "--", "--name=b");
+        Assert.assertEquals(args.name, "a");
+        Assert.assertEquals(args.mainParameters, List.of("--name=b"));
+    }
+
+    @Test
+    public void dashDashBeforeOptionValueAllowsLaterCompactOption() {
+        @Parameters(separators = "=")
+        class Args {
+            @Parameter(names = "--name")
+            public String name;
+            @Parameter(names = "--other")
+            public int other;
+            @Parameter
+            public List<String> mainParameters = new ArrayList<>();
+        }
+
+        Args args = new Args();
+        JCommander.newBuilder().addObject(args).build().parse("--name", "--", "value", "--other=3");
+        Assert.assertEquals(args.name, "value");
+        Assert.assertEquals(args.other, 3);
+    }
+
+    @Test
+    public void dashDashCommandDynamicParameter() {
+        class Run {
+            @DynamicParameter(names = "-D")
+            public Map<String, String> properties = new HashMap<>();
+            @Parameter
+            public List<String> mainParameters = new ArrayList<>();
+        }
+
+        Run root = new Run();
+        Run run = new Run();
+        JCommander.newBuilder().addObject(root).addCommand("run", run).build().parse("run", "-Da=1", "--", "-Db=2");
+        Assert.assertTrue(root.properties.isEmpty());
+        Assert.assertEquals(run.properties, Map.of("a", "1"));
+        Assert.assertEquals(run.mainParameters, List.of("-Db=2"));
+    }
+
+    @Test
+    public void dashDashAtFile() throws IOException {
+        class Parameters {
+            @DynamicParameter(names = "-D")
+            public Map<String, String> properties = new HashMap<>();
+            @Parameter
+            public List<String> mainParameters = new ArrayList<>();
+        }
+
+        Path file = Files.createTempFile("jcommander", null);
+        try {
+            Files.write(file, List.of("-Db=2"));
+            Parameters args = new Parameters();
+            JCommander.newBuilder().addObject(args).build().parse("-Da=1", "--", "@" + file);
+            Assert.assertEquals(args.properties, Map.of("a", "1"));
+            Assert.assertEquals(args.mainParameters, List.of("-Db=2"));
+        } finally {
+            Files.delete(file);
+        }
+    }
+
+    @Test
+    public void dashDashInsideAtFileAppliesToFollowingArguments() throws IOException {
+        @Parameters(separators = "=")
+        class Args {
+            @Parameter(names = "--name")
+            public String name;
+            @DynamicParameter(names = "-D")
+            public Map<String, String> properties = new HashMap<>();
+            @Parameter
+            public List<String> mainParameters = new ArrayList<>();
+        }
+
+        Path file = Files.createTempFile("jcommander", null);
+        try {
+            Files.write(file, List.of("--name=a", "-Da=1", "--", "--name=b"));
+            Args args = new Args();
+            JCommander.newBuilder().addObject(args).build().parse("@" + file, "-Db=2");
+            Assert.assertEquals(args.name, "a");
+            Assert.assertEquals(args.properties, Map.of("a", "1"));
+            Assert.assertEquals(args.mainParameters, List.of("--name=b", "-Db=2"));
+        } finally {
+            Files.delete(file);
+        }
+    }
+
     public void access() {
         class Parameters {
             private int bar;

@@ -357,12 +357,16 @@ public class JCommander {
     }
 
     private void parse(boolean validate, String... args) {
+        parse(validate, args, args);
+    }
+
+    private void parse(boolean validate, String[] args, String[] originals) {
         p("Parsing \""
             + String.join(" ", args) + "\"\n  with:" + Strings.join(" ", objects.toArray()));
 
         if (descriptions == null) createDescriptions();
         initializeDefaultValues();
-        parseValues(expandArgs(args), validate);
+        parseValues(expandArgs(args), alignOriginals(args, originals), validate);
         if (validate) validateOptions();
     }
 
@@ -472,6 +476,31 @@ public class JCommander {
         });
 
         return vResult2.toArray(new String[vResult2.size()]);
+    }
+
+    // Attach each original argument to its first expanded piece; further pieces get null.
+    private String[] alignOriginals(String[] args, String[] originals) {
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < args.length; i++) {
+            result.add(originals[i]);
+            result.addAll(Collections.nCopies(expandArgs(new String[] { args[i] }).length - 1, null));
+        }
+        return result.toArray(String[]::new);
+    }
+
+    private static String[] positionalArgs(String[] args, String[] originals, int start) {
+        List<String> remaining = new ArrayList<>();
+        // If a split piece itself ended option parsing, keep the rest of that
+        // argument in its current form. Restore complete arguments after it.
+        while (start < args.length && originals[start] == null) {
+            remaining.add(args[start++]);
+        }
+        for (int i = start; i < args.length; i++) {
+            if (originals[i] != null) {
+                remaining.add(originals[i]);
+            }
+        }
+        return remaining.toArray(String[]::new);
     }
 
     private List<String> expandDynamicArg(String arg) {
@@ -708,7 +737,7 @@ public class JCommander {
     /**
      * Main method that parses the values and initializes the fields accordingly.
      */
-    private void parseValues(String[] args, boolean validate) {
+    private void parseValues(String[] args, String[] originals, boolean validate) {
         // This boolean becomes true if we encounter a command, which indicates we need
         // to stop parsing (the parsing of the command will be done in a sub JCommander
         // object)
@@ -723,21 +752,12 @@ public class JCommander {
             // 
             if (arg.startsWith("@") && options.expandAtSign) {
                 String fileName = arg.substring(1);
-                String[] fileArgs = expandArgs(readFile(fileName).toArray(String[]::new));
-                
-                // Create a new array to hold the expanded arguments
-                String[] newArgs = new String[args.length + fileArgs.length - 1];
-
-                // Copy the existing arguments before the '@' argument
-                System.arraycopy(args, 0, newArgs, 0, i);
-
-                // Copy the arguments from the file
-                System.arraycopy(fileArgs, 0, newArgs, i, fileArgs.length);
-
-                // Copy the remaining arguments after the '@' argument
-                System.arraycopy(args, i + 1, newArgs, i + fileArgs.length, args.length - i - 1);
-
-                args = newArgs;
+                String[] fileArgs = readFile(fileName).toArray(String[]::new);
+                if (!isDashDash) {
+                    originals = replaceArgument(originals, i, alignOriginals(fileArgs, fileArgs));
+                    fileArgs = expandArgs(fileArgs);
+                }
+                args = replaceArgument(args, i, fileArgs);
                 continue;
             }
 
@@ -799,6 +819,9 @@ public class JCommander {
                 //
                 if ("--".equals(arg) && !isDashDash) {
                     isDashDash = true;
+                    args = positionalArgs(args, originals, i + 1);
+                    i = 0;
+                    continue;
                 }
                 else if (commands.isEmpty()) {
                     //
@@ -864,7 +887,8 @@ public class JCommander {
                         // Found a valid command, ask it to parse the remainder of the arguments.
                         // Setting the boolean commandParsed to true will force the current
                         // loop to end.
-                        jc.parse(validate, subArray(args, i + 1));
+                        jc.parse(validate, subArray(args, i + 1),
+                                subArray(isDashDash ? args : originals, i + 1));
                         commandParsed = true;
                     }
                 }
@@ -1015,6 +1039,14 @@ public class JCommander {
 
     private static String[] subArray(String[] args, int index) {
         return Arrays.copyOfRange(args, index, args.length);
+    }
+
+    private static String[] replaceArgument(String[] args, int index, String[] replacement) {
+        String[] result = new String[args.length + replacement.length - 1];
+        System.arraycopy(args, 0, result, 0, index);
+        System.arraycopy(replacement, 0, result, index, replacement.length);
+        System.arraycopy(args, index + 1, result, index + replacement.length, args.length - index - 1);
+        return result;
     }
 
     /**
