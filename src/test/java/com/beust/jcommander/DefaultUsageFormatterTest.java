@@ -497,4 +497,29 @@ public class DefaultUsageFormatterTest {
         // then
         Assert.assertFalse(sb.toString().contains("null"));
     }
+
+    @Test
+    public void detailsWithoutDescriptionAreOnSeparateLines() {
+        class Arg {
+            @Parameter(names = "-a", category = "general")
+            int a = 1;
+
+            @DynamicParameter(names = "-D")
+            Map<String, String> d = new HashMap<>();
+        }
+        StringBuilder sb = new StringBuilder();
+        JCommander.newBuilder().addObject(new Arg()).build().getUsageFormatter().usage(sb);
+        String expected = """
+            Usage: <main class> [options]
+
+              Options:
+                -D
+                  Syntax: -Dkey=value
+                  Default: {}
+                -a
+                  Category: general
+                  Default: 1
+            """;
+        Assert.assertEquals(sb.toString(), expected);
+    }
 }
