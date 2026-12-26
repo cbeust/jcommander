@@ -3,6 +3,11 @@ package com.beust.jcommander;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentSkipListMap;
 
 /**
  * Encapsulates the operations common to @Parameter and @DynamicParameter
@@ -108,12 +113,36 @@ public class WrappedParameter {
   }
 
   private void callPut(Object object, Parameterized parameterized, String key, String value) {
+    Object target = parameterized.get(object);
+    if (target == null) {
+      Map<String, String> map = newDynamicMap(parameterized);
+      map.put(key, value);
+      parameterized.set(object, map);
+      return;
+    }
+
     try {
       Method m;
       m = findPut(parameterized.getType());
-      m.invoke(parameterized.get(object), key, value);
+      m.invoke(target, key, value);
     } catch (SecurityException | IllegalAccessException | NoSuchMethodException | InvocationTargetException e) {
       e.printStackTrace();
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  private Map<String, String> newDynamicMap(Parameterized parameterized) {
+    Class<?> type = parameterized.getType();
+    if (type.isAssignableFrom(LinkedHashMap.class)) return new LinkedHashMap<>();
+    if (type.isAssignableFrom(TreeMap.class)) return new TreeMap<>();
+    if (type.isAssignableFrom(ConcurrentHashMap.class)) return new ConcurrentHashMap<>();
+    if (type.isAssignableFrom(ConcurrentSkipListMap.class)) return new ConcurrentSkipListMap<>();
+
+    try {
+      return (Map<String, String>) type.getConstructor().newInstance();
+    } catch (ReflectiveOperationException e) {
+      throw new ParameterException("Initialize @DynamicParameter " + parameterized.getName()
+          + " of type " + type.getName() + " explicitly.", e);
     }
   }
 
