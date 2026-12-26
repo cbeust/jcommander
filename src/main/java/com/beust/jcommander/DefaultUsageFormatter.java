@@ -176,7 +176,7 @@ public class DefaultUsageFormatter implements IUsageFormatter {
         for (ParameterDescription pd : sortedParameters) {
             WrappedParameter parameter = pd.getParameter();
             String description = pd.getDescription();
-            boolean hasDescription = !description.isEmpty();
+            boolean hasPrecedingText = !description.isEmpty();
 
             // First line, command name
             out.append(indent)
@@ -186,7 +186,7 @@ public class DefaultUsageFormatter implements IUsageFormatter {
                     .append(parameter.placeholder().isBlank() ? "" : " " + parameter.placeholder())
                     .append('\n');
 
-            if (hasDescription) {
+            if (hasPrecedingText) {
                 wrapDescription(out, indentCount, s(indentCount) + description);
             }
 
@@ -194,12 +194,13 @@ public class DefaultUsageFormatter implements IUsageFormatter {
             if (!category.isEmpty()) {
                 String categoryType = "Category: " + category;
 
-                if (hasDescription) {
+                if (hasPrecedingText) {
                     out.append(newLineAndIndent(indentCount));
                 } else {
                     out.append(s(indentCount));
                 }
                 out.append(categoryType);
+                hasPrecedingText = true;
             }
 
             Object def = pd.getDefaultValueDescription();
@@ -207,24 +208,26 @@ public class DefaultUsageFormatter implements IUsageFormatter {
             if (pd.isDynamicParameter()) {
                 String syntax = "Syntax: " + parameter.names()[0] + "key" + parameter.getAssignment() + "value";
 
-                if (hasDescription) {
+                if (hasPrecedingText) {
                     out.append(newLineAndIndent(indentCount));
                 } else {
                     out.append(s(indentCount));
                 }
                 out.append(syntax);
+                hasPrecedingText = true;
             }
 
             if (def != null && !pd.isHelp()) {
                 String displayedDef = Strings.isStringEmpty(def.toString()) ? "<empty string>" : def.toString();
                 String defaultText = "Default: " + (parameter.password() ? "********" : displayedDef);
 
-                if (hasDescription) {
+                if (hasPrecedingText) {
                     out.append(newLineAndIndent(indentCount));
                 } else {
                     out.append(s(indentCount));
                 }
                 out.append(defaultText);
+                hasPrecedingText = true;
             }
             Class<?> type = pd.getParameterized().getType();
 
@@ -235,7 +238,7 @@ public class DefaultUsageFormatter implements IUsageFormatter {
                 // Prevent duplicate values list, since it is set as 'Options: [values]' if the description
                 // of an enum field is empty in ParameterDescription#init(..)
                 if (!description.contains("Options: " + valueList)) {
-                    if (hasDescription) {
+                    if (hasPrecedingText) {
                         out.append(newLineAndIndent(indentCount));
                     } else {
                         out.append(s(indentCount));
