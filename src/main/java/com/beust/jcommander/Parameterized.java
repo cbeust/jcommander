@@ -331,23 +331,19 @@ public class Parameterized {
   }
 
   /**
-   * @return the generic type of the collection for this field, or null if not applicable.
+   * @return the generic type of the collection for this field or setter, or null if not applicable.
    */
   public Type findFieldGenericType() {
-    if (method != null) {
-      return null;
-    } else {
-      if (field.getGenericType() instanceof ParameterizedType p) {
-        Type cls = p.getActualTypeArguments()[0];
-        if (cls instanceof Class c) {
-          return c;
-        } else if (cls instanceof WildcardType wildcardType) {
-          if (wildcardType.getLowerBounds().length > 0) {
-            return wildcardType.getLowerBounds()[0];
-          }
-          if (wildcardType.getUpperBounds().length > 0) {
-            return wildcardType.getUpperBounds()[0];
-          }
+    if (getGenericType() instanceof ParameterizedType p) {
+      Type cls = p.getActualTypeArguments()[0];
+      if (cls instanceof Class c) {
+        return c;
+      } else if (cls instanceof WildcardType wildcardType) {
+        if (wildcardType.getLowerBounds().length > 0) {
+          return wildcardType.getLowerBounds()[0];
+        }
+        if (wildcardType.getUpperBounds().length > 0) {
+          return wildcardType.getUpperBounds()[0];
         }
       }
     }
