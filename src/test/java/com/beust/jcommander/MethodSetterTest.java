@@ -6,6 +6,7 @@ import org.testng.annotations.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Tests for @Parameter on top of methods.
@@ -72,6 +73,29 @@ public class MethodSetterTest {
     JCommander.newBuilder().addObject(args).build().parse(argv);
 
     Assert.assertEquals(args.getValues(), expected);
+  }
+
+  public void collectionSetterConvertsElements() {
+    class Args {
+      private List<Integer> numbers;
+      private Set<Thread.State> states;
+
+      @Parameter(names = "-numbers")
+      public void setNumbers(List<Integer> numbers) {
+        this.numbers = numbers;
+      }
+
+      @Parameter(names = "-states")
+      public void setStates(Set<Thread.State> states) {
+        this.states = states;
+      }
+    }
+    Args args = new Args();
+    JCommander.newBuilder().addObject(args).build()
+        .parse("-numbers", "1,2", "-numbers", "3", "-states", "NEW,BLOCKED");
+
+    Assert.assertEquals(args.numbers, List.of(1, 2, 3));
+    Assert.assertEquals(args.states, Set.of(Thread.State.NEW, Thread.State.BLOCKED));
   }
 
   public void setterThatThrows() {
