@@ -417,6 +417,12 @@ public class JCommander {
                 }
 
             }
+
+            // Validate the converted value once all the main parameters are known, so that a list is validated as a whole
+            if (mainParameterDescription.isAssigned()) {
+                mainParameterDescription.validateValueParameter("Default", mainParameter.multipleValue != null
+                        ? mainParameter.multipleValue : mainParameter.singleValue);
+            }
         }
 
         Map<String, Object> nameValuePairs = Maps.newHashMap();

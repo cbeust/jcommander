@@ -1630,6 +1630,47 @@ public class JCommanderTest {
         }
     }
 
+    @Test
+    public void mainParameterValueValidator() {
+        class Args {
+            @Parameter(validateValueWith = StrictlyPositiveInteger.class)
+            private Integer value;
+        }
+
+        Args args = new Args();
+        JCommander.newBuilder().addObject(args).build().parse("1");
+        Assert.assertEquals(args.value, Integer.valueOf(1));
+
+        ParameterException error = Assert.expectThrows(ParameterException.class,
+                () -> JCommander.newBuilder().addObject(new Args()).build().parse("0"));
+        Assert.assertEquals(error.getMessage(), "Parameter Default should be strictly positive (found 0)");
+    }
+
+    static class IncreasingValues implements IValueValidator<List<Integer>> {
+        @Override
+        public void validate(String name, List<Integer> values) throws ParameterException {
+            if (!values.equals(values.stream().sorted().toList())) {
+                throw new ParameterException("Not increasing: " + values);
+            }
+        }
+    }
+
+    @Test
+    public void mainParameterListValueValidator() {
+        class Args {
+            @Parameter(validateValueWith = IncreasingValues.class)
+            private List<Integer> values = new ArrayList<>(List.of(0));
+        }
+
+        Args args = new Args();
+        JCommander.newBuilder().addObject(args).build().parse("1", "2", "3");
+        Assert.assertEquals(args.values, List.of(1, 2, 3));
+
+        ParameterException error = Assert.expectThrows(ParameterException.class,
+                () -> JCommander.newBuilder().addObject(new Args()).build().parse("1", "3", "2"));
+        Assert.assertEquals(error.getMessage(), "Not increasing: [1, 3, 2]");
+    }
+
     private static final class Index {
         private final int value;
 
