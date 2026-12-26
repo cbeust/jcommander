@@ -408,8 +408,9 @@ public class JCommander {
             int arity = mainParameterDescription.getParameter().arity();
             if (arity != Parameter.DEFAULT_ARITY) {
                 Object value = mainParameterDescription.getParameterized().get(mainParameter.object);
-                if (List.class.isAssignableFrom(value.getClass())) {
-                    int size = ((List<?>) value).size();
+                // A field without an initial value is still null when no main parameter was passed
+                if (value instanceof List || List.class.isAssignableFrom(mainParameterDescription.getParameterized().getType())) {
+                    int size = value == null ? 0 : ((List<?>) value).size();
                     if (size != arity) {
                         throw new ParameterException("There should be exactly " + arity + " main parameters but "
                                 + size + " were found");

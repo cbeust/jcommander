@@ -1758,4 +1758,24 @@ public class JCommanderTest {
         ZonedDateTime zonedDateTime = ZonedDateTime.of(localDate, localTime, ZoneOffset.UTC);
         Assert.assertEquals(params.zonedDateTime, zonedDateTime, "ZonedDateTime parsed incorrectly");
     }
+
+    @Test
+    public void mainParameterArityWithoutInitialValue() {
+        class ScalarArgs {
+            @Parameter(arity = 1)
+            private String file;
+        }
+        class ListArgs {
+            @Parameter(arity = 2)
+            private List<String> files;
+        }
+
+        ScalarArgs args = new ScalarArgs();
+        JCommander.newBuilder().addObject(args).build().parse();
+        Assert.assertNull(args.file);
+
+        ParameterException error = Assert.expectThrows(ParameterException.class,
+                () -> JCommander.newBuilder().addObject(new ListArgs()).build().parse());
+        Assert.assertEquals(error.getMessage(), "There should be exactly 2 main parameters but 0 were found");
+    }
 }
