@@ -138,6 +138,17 @@ public class DynamicParameterTest {
     assertThat(ds.params2).isEqualTo(Maps.newHashMap("c", "d"));
   }
 
+  @Test
+  public void assignmentLongerThanOneCharacter() {
+    class Args {
+      @DynamicParameter(names = "-D", assignment = "::")
+      Map<String, String> params = new HashMap<>();
+    }
+    Args args = new Args();
+    new JCommander(args).parse("-D", "a::b", "-Dc::d", "-De::f::g");
+    assertThat(args.params).isEqualTo(Map.of("a", "b", "c", "d", "e", "f::g"));
+  }
+
   @Test(enabled = false)
   public static void main(String[] args) {
     DynamicParameterTest dpt = new DynamicParameterTest();
