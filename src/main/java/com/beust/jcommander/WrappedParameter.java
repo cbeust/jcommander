@@ -103,7 +103,7 @@ public class WrappedParameter {
             "Dynamic parameter expected a value of the form a" + a + "b"
                 + " but got:" + sv);
       }
-      callPut(object, parameterized, sv.substring(0, aInd), sv.substring(aInd + 1));
+      callPut(object, parameterized, sv.substring(0, aInd), sv.substring(aInd + a.length()));
     }
   }
 

@@ -1,10 +1,14 @@
 package com.beust.jcommander.dynamic;
 
+import com.beust.jcommander.DynamicParameter;
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterException;
 import com.beust.jcommander.internal.Maps;
 import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Test
 public class DynamicParameterTest {
@@ -47,6 +51,17 @@ public class DynamicParameterTest {
     new JCommander(ds).parse("-D", "a=b", "-A", "c@d");
     Assert.assertEquals(ds.params, Maps.newHashMap("a", "b"));
     Assert.assertEquals(ds.params2, Maps.newHashMap("c", "d"));
+  }
+
+  @Test
+  public void assignmentLongerThanOneCharacter() {
+    class Args {
+      @DynamicParameter(names = "-D", assignment = "::")
+      Map<String, String> params = new HashMap<>();
+    }
+    Args args = new Args();
+    new JCommander(args).parse("-D", "a::b", "-Dc::d", "-De::f::g");
+    Assert.assertEquals(args.params, Map.of("a", "b", "c", "d", "e", "f::g"));
   }
 
   @Test(enabled = false)
