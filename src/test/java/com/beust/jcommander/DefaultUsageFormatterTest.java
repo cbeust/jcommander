@@ -2,7 +2,9 @@ package com.beust.jcommander;
 
 import com.beust.jcommander.args.*;
 import com.beust.jcommander.internal.Maps;
-import org.testng.Assert;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import org.testng.annotations.Test;
 
 import java.util.ResourceBundle;
@@ -77,7 +79,7 @@ public class DefaultUsageFormatterTest {
                         c parameter
                         Default: 0
             """;
-        Assert.assertEquals(output.toString(), expected);
+        assertThat(output.toString()).isEqualTo(expected);
     }
 
     @Test
@@ -147,7 +149,7 @@ public class DefaultUsageFormatterTest {
                   sets k
                   Possible Values: []
             """;
-        Assert.assertEquals(sb.toString(), expected);
+        assertThat(sb.toString()).isEqualTo(expected);
     }
 
     @Test
@@ -174,7 +176,7 @@ public class DefaultUsageFormatterTest {
                 -i <filename>
             
             """;
-        Assert.assertEquals(sb.toString(), expected);
+        assertThat(sb.toString()).isEqualTo(expected);
     }
 
     @Test
@@ -190,7 +192,7 @@ public class DefaultUsageFormatterTest {
 
         //verify
         for (String line : sb.toString().split("\n")) {
-            Assert.assertTrue(line.length() <= jc.getColumnSize(), "line length < column size");
+            assertThat(line.length() <= jc.getColumnSize()).as("line length < column size").isTrue();
         }
     }
 
@@ -207,7 +209,7 @@ public class DefaultUsageFormatterTest {
 
         //verify
         for (String line : sb.toString().split("\n")) {
-            Assert.assertTrue(line.length() <= jc.getColumnSize(), "line length < column size");
+            assertThat(line.length() <= jc.getColumnSize()).as("line length < column size").isTrue();
         }
     }
 
@@ -224,7 +226,7 @@ public class DefaultUsageFormatterTest {
 
         //verify
         for (String line : sb.toString().split("\n")) {
-            Assert.assertTrue(line.length() <= jc.getColumnSize(), "line length < column size");
+            assertThat(line.length() <= jc.getColumnSize()).as("line length < column size").isTrue();
         }
     }
 
@@ -236,8 +238,8 @@ public class DefaultUsageFormatterTest {
         StringBuilder sb = new StringBuilder();
         jcommander.getUsageFormatter().usage(sb);
 
-        Assert.assertTrue(sb.toString().contains(programName));
-        Assert.assertEquals(jcommander.getProgramName(), programName);
+        assertThat(sb.toString().contains(programName)).isTrue();
+        assertThat(jcommander.getProgramName()).isEqualTo(programName);
     }
 
     @Test
@@ -254,7 +256,7 @@ public class DefaultUsageFormatterTest {
         jcommander.setProgramName("main");
         StringBuilder sb = new StringBuilder();
         jcommander.getUsageFormatter().usage(sb);
-        Assert.assertEquals(sb.toString().indexOf("options"), -1);
+        assertThat(sb.toString().indexOf("options")).isEqualTo(-1);
     }
 
     @Test
@@ -294,7 +296,7 @@ public class DefaultUsageFormatterTest {
         StringBuilder sb = new StringBuilder();
         jc.getUsageFormatter().usage(sb);
         String usage = sb.toString();
-        Assert.assertTrue(usage.contains("text"));
+        assertThat(usage.contains("text")).isTrue();
     }
 
     @Test
@@ -323,11 +325,11 @@ public class DefaultUsageFormatterTest {
         jc.getUsageFormatter().usage(new StringBuilder());
         try {
             jc.parse("-h");
-            Assert.fail("Should have thrown a required parameter exception");
+            fail("Should have thrown a required parameter exception");
         } catch (ParameterException e) {
-            Assert.assertTrue(e.getMessage().contains("are required"));
+            assertThat(e.getMessage().contains("are required")).isTrue();
         }
-        Assert.assertTrue(argsHelp.help);
+        assertThat(argsHelp.help).isTrue();
     }
 
     @Test
@@ -341,7 +343,7 @@ public class DefaultUsageFormatterTest {
         sb = new StringBuilder();
         jc.getUsageFormatter().usage(sb);
         String actual = sb.toString();
-        Assert.assertEquals(actual, expected);
+        assertThat(actual).isEqualTo(expected);
     }
 
     @Test(description = "This used to run out of memory")
@@ -367,7 +369,7 @@ public class DefaultUsageFormatterTest {
 
         jc.getUsageFormatter().usage(sb);
 
-        Assert.assertFalse(sb.toString().contains("Default"));
+        assertThat(sb.toString().contains("Default")).isFalse();
     }
 
     @Test
@@ -395,7 +397,7 @@ public class DefaultUsageFormatterTest {
 
         StringBuilder sb = new StringBuilder();
         c.getUsageFormatter().usage(sb);
-        Assert.assertTrue(sb.toString().contains("[command options]\n\n  Commands:"));
+        assertThat(sb.toString().contains("[command options]\n\n  Commands:")).isTrue();
     }
 
     @Test
@@ -433,7 +435,7 @@ public class DefaultUsageFormatterTest {
                 b      command b
                   Usage: b command b parameters
             """;
-        Assert.assertEquals(sb.toString(), expected);
+        assertThat(sb.toString()).isEqualTo(expected);
     }
 
     @Test
@@ -465,8 +467,8 @@ public class DefaultUsageFormatterTest {
 
         StringBuilder sb = new StringBuilder();
         c.getUsageFormatter().usage(sb);
-        Assert.assertTrue(sb.toString().contains("command a parameters\n\n        Commands:"));
-        Assert.assertTrue(sb.toString().contains("command b\n            Usage:"));
+        assertThat(sb.toString().contains("command a parameters\n\n        Commands:")).isTrue();
+        assertThat(sb.toString().contains("command b\n            Usage:")).isTrue();
     }
 
     @Test
@@ -481,7 +483,7 @@ public class DefaultUsageFormatterTest {
                 .addObject(a)
                 .build();
         c.getUsageFormatter().usage(sb);
-        Assert.assertTrue(sb.toString().contains("Default: <empty string>"));
+        assertThat(sb.toString().contains("Default: <empty string>")).isTrue();
     }
 
     @Test
@@ -495,7 +497,7 @@ public class DefaultUsageFormatterTest {
         jc.getUsageFormatter().usage(sb);
 
         // then
-        Assert.assertFalse(sb.toString().contains("null"));
+        assertThat(sb.toString().contains("null")).isFalse();
     }
 
     @Test
@@ -520,6 +522,6 @@ public class DefaultUsageFormatterTest {
                   Category: general
                   Default: 1
             """;
-        Assert.assertEquals(sb.toString(), expected);
+        assertThat(sb.toString()).isEqualTo(expected);
     }
 }

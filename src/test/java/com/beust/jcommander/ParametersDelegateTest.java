@@ -1,9 +1,10 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.function.BiPredicate;
 
@@ -37,9 +38,9 @@ public class ParametersDelegateTest {
     MainParams params = new MainParams();
     JCommander.newBuilder().addObject(params).build().parse("--value", "same", "--length", "4");
 
-    Assert.assertEquals(params.delegate.value, "same");
-    Assert.assertEquals(params.delegate.length, 4);
-    Assert.assertTrue(params.delegate.test("same", "same"));
+    assertThat(params.delegate.value).isEqualTo("same");
+    assertThat(params.delegate.length).isEqualTo(4);
+    assertThat(params.delegate.test("same", "same")).isTrue();
   }
 
   @Test
@@ -59,9 +60,9 @@ public class ParametersDelegateTest {
     MainParams p = new MainParams();
     JCommander cmd = new JCommander(p);
     cmd.parse("-a", "-b", "someValue");
-    Assert.assertTrue(p.isA);
-    Assert.assertEquals(p.bValue, "someValue");
-    Assert.assertEquals(p.delegate.nonParamString, "a");
+    assertThat(p.isA).isTrue();
+    assertThat(p.bValue).isEqualTo("someValue");
+    assertThat(p.delegate.nonParamString).isEqualTo("a");
   }
 
   @Test
@@ -84,10 +85,10 @@ public class ParametersDelegateTest {
     MainParams p = new MainParams();
     JCommander cmd = new JCommander(p);
     cmd.parse("-c", "--long-d", "123", "--long-b", "bValue");
-    Assert.assertFalse(p.isA);
-    Assert.assertEquals(p.bValue, "bValue");
-    Assert.assertTrue(p.delegate.isC);
-    Assert.assertEquals(p.delegate.d, Integer.valueOf(123));
+    assertThat(p.isA).isFalse();
+    assertThat(p.bValue).isEqualTo("bValue");
+    assertThat(p.delegate.isC).isTrue();
+    assertThat(p.delegate.d).isEqualTo(Integer.valueOf(123));
   }
 
   @Test
@@ -135,13 +136,13 @@ public class ParametersDelegateTest {
     MainParams p = new MainParams();
     JCommander cmd = new JCommander(p);
     cmd.parse("--anon-float 1.2 -d 234 --list a --list b -a".split(" "));
-    Assert.assertEquals(p.nestedDelegate2.anonymousDelegate.getFloat(), 1.2f);
-    Assert.assertEquals(p.nestedDelegate2.nestedDelegate1.leafDelegate.list, List.of("a", "b"));
-    Assert.assertFalse(p.nestedDelegate2.nestedDelegate1.leafDelegate.bool);
-    Assert.assertEquals(p.nestedDelegate2.nestedDelegate1.d, Integer.valueOf(234));
-    Assert.assertFalse(p.nestedDelegate2.isC);
-    Assert.assertTrue(p.isA);
-    Assert.assertEquals(p.bValue, "");
+    assertThat(p.nestedDelegate2.anonymousDelegate.getFloat()).isEqualTo(1.2f);
+    assertThat(p.nestedDelegate2.nestedDelegate1.leafDelegate.list).isEqualTo(List.of("a", "b"));
+    assertThat(p.nestedDelegate2.nestedDelegate1.leafDelegate.bool).isFalse();
+    assertThat(p.nestedDelegate2.nestedDelegate1.d).isEqualTo(Integer.valueOf(234));
+    assertThat(p.nestedDelegate2.isC).isFalse();
+    assertThat(p.isA).isTrue();
+    assertThat(p.bValue).isEqualTo("");
   }
 
   @Test
@@ -161,7 +162,7 @@ public class ParametersDelegateTest {
     cmd.addCommand("command", c);
 
     cmd.parse("command -a a".split(" "));
-    Assert.assertEquals(c.delegate.a, "a");
+    assertThat(c.delegate.a).isEqualTo("a");
   }
 
   @Test
@@ -181,7 +182,7 @@ public class ParametersDelegateTest {
     cmd.addCommand("command", c);
 
     cmd.parse("command main params".split(" "));
-    Assert.assertEquals(c.delegate.mainParams, List.of("main", "params"));
+    assertThat(c.delegate.mainParams).isEqualTo(List.of("main", "params"));
   }
 
   @Test(expectedExceptions = ParameterException.class,

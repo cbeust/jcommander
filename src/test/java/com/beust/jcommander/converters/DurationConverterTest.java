@@ -20,11 +20,11 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.Duration;
-
-import static org.testng.Assert.assertEquals;
 
 /** Tests {@link DurationConverter}. */
 public class DurationConverterTest {
@@ -55,7 +55,7 @@ public class DurationConverterTest {
    */
   @Test(dataProvider = "durations")
   public void convertsIsoDuration(String value, Duration expected) {
-    assertEquals(converter.convert(value), expected);
+    assertThat(converter.convert(value)).isEqualTo(expected);
   }
 
   /** Checks that the error message identifies the option and the invalid duration. */

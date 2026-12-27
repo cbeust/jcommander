@@ -2,11 +2,11 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.Instant;
-
-import static org.testng.Assert.assertEquals;
 
 public class InstantConverterTest {
 
@@ -16,7 +16,7 @@ public class InstantConverterTest {
   public void longValue_ShouldConvert(String msValue, String expectedIsoValue) {
     Instant actual = converter.convert(msValue);
     Instant expected = Instant.parse(expectedIsoValue);
-    assertEquals(actual, expected, "Incorrectly parsed instant from millis");
+    assertThat(actual).as("Incorrectly parsed instant from millis").isEqualTo(expected);
   }
 
   @DataProvider(name = "data")
@@ -32,7 +32,7 @@ public class InstantConverterTest {
   public void isoValue_ShouldConvert(String expectedMsValue, String isoValue) {
     Instant actual = converter.convert(isoValue);
     Instant expected = Instant.ofEpochMilli(Long.parseLong(expectedMsValue));
-    assertEquals(actual, expected, "Incorrectly parsed instant from ISO string");
+    assertThat(actual).as("Incorrectly parsed instant from ISO string").isEqualTo(expected);
   }
 
   @Test(expectedExceptions = ParameterException.class)

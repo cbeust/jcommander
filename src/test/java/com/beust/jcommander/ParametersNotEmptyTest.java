@@ -1,9 +1,10 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -28,6 +29,6 @@ public class ParametersNotEmptyTest {
         }
         Collections.sort(parameters);
 
-        Assert.assertEquals(parameters, List.of("-date", "-debug"));
+        assertThat(parameters).isEqualTo(List.of("-date", "-debug"));
     }
 }

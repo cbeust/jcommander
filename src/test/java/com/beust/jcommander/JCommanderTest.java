@@ -28,7 +28,9 @@ import com.beust.jcommander.converters.FileConverter;
 import com.beust.jcommander.converters.PathConverter;
 import com.beust.jcommander.internal.Lists;
 import com.beust.jcommander.internal.Maps;
-import org.testng.Assert;
+
+import static org.assertj.core.api.Assertions.*;
+
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -61,14 +63,14 @@ public class JCommanderTest {
                 "-date", "2011-10-26", "-groups", "unit", "a", "b", "c"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
 
-        Assert.assertTrue(args.debug);
-        Assert.assertEquals(args.verbose.intValue(), 2);
-        Assert.assertEquals(args.groups, "unit");
-        Assert.assertEquals(args.parameters, List.of("a", "b", "c"));
-        Assert.assertEquals(args.floa, 1.2f, 0.1f);
-        Assert.assertEquals(args.doub, 1.3f, 0.1f);
-        Assert.assertEquals(args.bigd, new BigDecimal("1.4"));
-        Assert.assertEquals(args.date, new SimpleDateFormat("yyyy-MM-dd").parse("2011-10-26"));
+        assertThat(args.debug).isTrue();
+        assertThat(args.verbose.intValue()).isEqualTo(2);
+        assertThat(args.groups).isEqualTo("unit");
+        assertThat(args.parameters).isEqualTo(List.of("a", "b", "c"));
+        assertThat(args.floa).isCloseTo(1.2f, offset(0.1f));
+        assertThat(args.doub).isCloseTo(1.3, offset(0.1));
+        assertThat(args.bigd).isEqualTo(new BigDecimal("1.4"));
+        assertThat(args.date).isEqualTo(new SimpleDateFormat("yyyy-MM-dd").parse("2011-10-26"));
     }
 
     @DataProvider
@@ -93,10 +95,10 @@ public class JCommanderTest {
 
         JCommander.newBuilder().addObject(args).build().parse(argv);
 
-        Assert.assertEquals(args.serverNames.size(), 3);
-        Assert.assertEquals(args.serverNames.getFirst(), argv[1]);
-        Assert.assertEquals(args.serverNames.get(1), argv[3]);
-        Assert.assertEquals(args.serverNames.get(2), argv[5]);
+        assertThat(args.serverNames.size()).isEqualTo(3);
+        assertThat(args.serverNames.getFirst()).isEqualTo(argv[1]);
+        assertThat(args.serverNames.get(1)).isEqualTo(argv[3]);
+        assertThat(args.serverNames.get(2)).isEqualTo(argv[5]);
     }
 
 
@@ -109,7 +111,7 @@ public class JCommanderTest {
         String[] argv = {"-log", "2"};
         JCommander jc = JCommander.newBuilder().addObject(args).build();
         jc.parse(argv);
-        Assert.assertEquals(jc.getParameters().size(), 8);
+        assertThat(jc.getParameters().size()).isEqualTo(8);
     }
 
     /**
@@ -129,7 +131,7 @@ public class JCommanderTest {
         Args1 args = new Args1();
         String[] argv = {option, "2"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.verbose.intValue(), 2);
+        assertThat(args.verbose.intValue()).isEqualTo(2);
     }
 
     public void multipleNames1() {
@@ -149,7 +151,7 @@ public class JCommanderTest {
         JCommander jc = new JCommander(i18n, bundle, argv);
 
         ParameterDescription pd = jc.getParameters().getFirst();
-        Assert.assertEquals(pd.getDescription(), expectedString);
+        assertThat(pd.getDescription()).isEqualTo(expectedString);
     }
 
     public void i18nNoLocale() {
@@ -170,7 +172,7 @@ public class JCommanderTest {
             JCommander jc = JCommander.newBuilder().addObject(args).build();
             jc.parse(argv);
             ParameterDescription pd = jc.getParameters().getFirst();
-            Assert.assertEquals(pd.getDescription(), "Hôte");
+            assertThat(pd.getDescription()).isEqualTo("Hôte");
         });
     }
 
@@ -188,8 +190,8 @@ public class JCommanderTest {
         String[] argv = {"-master", "master", "-slave", "slave"};
         JCommander.newBuilder().addObject(m).addObject(s).build().parse(argv);
 
-        Assert.assertEquals(m.master, "master");
-        Assert.assertEquals(s.slave, "slave");
+        assertThat(m.master).isEqualTo("master");
+        assertThat(s.slave).isEqualTo("slave");
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -207,11 +209,11 @@ public class JCommanderTest {
         JCommander.newBuilder().addObject(args).build().parse(argv);
 
 
-        Assert.assertEquals(args.pairs.size(), 2);
-        Assert.assertEquals(args.pairs.getFirst(), "pair0");
-        Assert.assertEquals(args.pairs.get(1), "pair1");
-        Assert.assertEquals(args.rest.size(), 1);
-        Assert.assertEquals(args.rest.getFirst(), "rest");
+        assertThat(args.pairs.size()).isEqualTo(2);
+        assertThat(args.pairs.getFirst()).isEqualTo("pair0");
+        assertThat(args.pairs.get(1)).isEqualTo("pair1");
+        assertThat(args.rest.size()).isEqualTo(1);
+        assertThat(args.rest.getFirst()).isEqualTo("rest");
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -231,7 +233,7 @@ public class JCommanderTest {
     public void privateArgs() {
         ArgsPrivate args = new ArgsPrivate();
         JCommander.newBuilder().addObject(args).build().parse("-verbose", "3");
-        Assert.assertEquals(args.getVerbose().intValue(), 3);
+        assertThat(args.getVerbose().intValue()).isEqualTo(3);
     }
 
     @Test(
@@ -257,23 +259,23 @@ public class JCommanderTest {
                 "-listBigDecimals", "-11.52,100.12",
                 "-listBigDecimalsWildcardUpper", "-11.52,100.12",
                 "-listBigDecimalsWildcardLower", "-11.52,100.12");
-        Assert.assertEquals(args.file.getName(), fileName);
-        Assert.assertEquals(args.path.getFileName().toString(), fileName);
-        Assert.assertEquals(args.listStrings.size(), 2);
-        Assert.assertEquals(args.listStrings.getFirst(), "Tuesday");
-        Assert.assertEquals(args.listStrings.get(1), "Thursday");
-        Assert.assertEquals(args.listInts.size(), 2);
-        Assert.assertEquals(args.listInts.getFirst().intValue(), -1);
-        Assert.assertEquals(args.listInts.get(1).intValue(), 8);
-        Assert.assertEquals(args.listBigDecimals.size(), 2);
-        Assert.assertEquals(args.listBigDecimals.getFirst(), new BigDecimal("-11.52"));
-        Assert.assertEquals(args.listBigDecimals.get(1), new BigDecimal("100.12"));
-        Assert.assertEquals(args.listBigDecimalsWildcardUpper.size(), 2);
-        Assert.assertEquals(args.listBigDecimalsWildcardUpper.getFirst(), new BigDecimal("-11.52"));
-        Assert.assertEquals(args.listBigDecimalsWildcardUpper.get(1), new BigDecimal("100.12"));
-        Assert.assertEquals(args.listBigDecimalsWildcardLower.size(), 2);
-        Assert.assertEquals(args.listBigDecimalsWildcardLower.getFirst(), new BigDecimal("-11.52"));
-        Assert.assertEquals(args.listBigDecimalsWildcardLower.get(1), new BigDecimal("100.12"));
+        assertThat(args.file.getName()).isEqualTo(fileName);
+        assertThat(args.path.getFileName().toString()).isEqualTo(fileName);
+        assertThat(args.listStrings.size()).isEqualTo(2);
+        assertThat(args.listStrings.getFirst()).isEqualTo("Tuesday");
+        assertThat(args.listStrings.get(1)).isEqualTo("Thursday");
+        assertThat(args.listInts.size()).isEqualTo(2);
+        assertThat(args.listInts.getFirst().intValue()).isEqualTo(-1);
+        assertThat(args.listInts.get(1).intValue()).isEqualTo(8);
+        assertThat(args.listBigDecimals.size()).isEqualTo(2);
+        assertThat(args.listBigDecimals.getFirst()).isEqualTo(new BigDecimal("-11.52"));
+        assertThat(args.listBigDecimals.get(1)).isEqualTo(new BigDecimal("100.12"));
+        assertThat(args.listBigDecimalsWildcardUpper.size()).isEqualTo(2);
+        assertThat(args.listBigDecimalsWildcardUpper.getFirst()).isEqualTo(new BigDecimal("-11.52"));
+        assertThat(args.listBigDecimalsWildcardUpper.get(1)).isEqualTo(new BigDecimal("100.12"));
+        assertThat(args.listBigDecimalsWildcardLower.size()).isEqualTo(2);
+        assertThat(args.listBigDecimalsWildcardLower.getFirst()).isEqualTo(new BigDecimal("-11.52"));
+        assertThat(args.listBigDecimalsWildcardLower.get(1)).isEqualTo(new BigDecimal("100.12"));
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -307,7 +309,7 @@ public class JCommanderTest {
 
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("--extensions", ".txt;.md");
-        Assert.assertEquals(List.of(".txt", ".md"), args.extensions);
+        assertThat(List.of(".txt", ".md")).isEqualTo(args.extensions);
     }
 
     @Test
@@ -320,7 +322,7 @@ public class JCommanderTest {
         JCommander.newBuilder()
                 .addObject(args)
                 .build().parse("--f");
-        Assert.assertEquals(args.f, Boolean.TRUE);
+        assertThat(args.f).isEqualTo(Boolean.TRUE);
     }
 
 
@@ -335,19 +337,19 @@ public class JCommanderTest {
                 .addObject(args)
                 .args(new String[]{"--f"})
                 .build();
-        Assert.assertEquals(args.f, false);
+        assertThat(args.f).isEqualTo(false);
     }
 
     private void argsBoolean1(String[] argv, Boolean expected) {
         ArgsBooleanArity args = new ArgsBooleanArity();
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.debug, expected);
+        assertThat(args.debug).isEqualTo(expected);
     }
 
     private void argsBoolean0(String[] argv, Boolean expected) {
         ArgsBooleanArity0 args = new ArgsBooleanArity0();
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.debug, expected);
+        assertThat(args.debug).isEqualTo(expected);
     }
 
     public void booleanArity1() {
@@ -378,25 +380,25 @@ public class JCommanderTest {
         Args2 args = new Args2();
         String[] argv = {"-log", "2", "-groups", "unit", "a", "b", "c", "-host", "host2"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.verbose.intValue(), 2);
-        Assert.assertEquals(args.groups, "unit");
-        Assert.assertEquals(args.hosts, List.of("host2"));
-        Assert.assertEquals(args.parameters, List.of("a", "b", "c"));
+        assertThat(args.verbose.intValue()).isEqualTo(2);
+        assertThat(args.groups).isEqualTo("unit");
+        assertThat(args.hosts).isEqualTo(List.of("host2"));
+        assertThat(args.parameters).isEqualTo(List.of("a", "b", "c"));
     }
 
     public void separatorEqual() {
         SeparatorEqual args = new SeparatorEqual();
         String[] argv = {"-log=3", "--longoption=10"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.log.intValue(), 3);
-        Assert.assertEquals(args.longOption.intValue(), 10);
+        assertThat(args.log.intValue()).isEqualTo(3);
+        assertThat(args.longOption.intValue()).isEqualTo(10);
     }
 
     public void separatorColon() {
         SeparatorColon args = new SeparatorColon();
         String[] argv = {"-verbose:true"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertTrue(args.verbose);
+        assertThat(args.verbose).isTrue();
     }
 
     public void separatorBoth() {
@@ -404,39 +406,39 @@ public class JCommanderTest {
         SeparatorEqual s2 = new SeparatorEqual();
         String[] argv = {"-verbose:true", "-log=3"};
         JCommander.newBuilder().addObject(s).addObject(s2).build().parse(argv);
-        Assert.assertTrue(s.verbose);
-        Assert.assertEquals(s2.log.intValue(), 3);
+        assertThat(s.verbose).isTrue();
+        assertThat(s2.log.intValue()).isEqualTo(3);
     }
 
     public void separatorMixed1() {
         SeparatorMixed args = new SeparatorMixed();
         String[] argv = {"-long:1", "-level=42"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.l.longValue(), 1l);
-        Assert.assertEquals(args.level.intValue(), 42);
+        assertThat(args.l.longValue()).isEqualTo(1l);
+        assertThat(args.level.intValue()).isEqualTo(42);
     }
 
     public void slashParameters() {
         SlashSeparator args = new SlashSeparator();
         String[] argv = {"/verbose", "/file", "/tmp/a"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertTrue(args.verbose);
-        Assert.assertEquals(args.file, "/tmp/a");
+        assertThat(args.verbose).isTrue();
+        assertThat(args.file).isEqualTo("/tmp/a");
     }
 
     public void inheritance() {
         ArgsInherited args = new ArgsInherited();
         String[] argv = {"-log", "3", "-child", "2"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.child.intValue(), 2);
-        Assert.assertEquals(args.log.intValue(), 3);
+        assertThat(args.child.intValue()).isEqualTo(2);
+        assertThat(args.log.intValue()).isEqualTo(3);
     }
 
     public void negativeNumber() {
         Args1 args = new Args1();
         String[] argv = {"-verbose", "-3"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
-        Assert.assertEquals(args.verbose.intValue(), -3);
+        assertThat(args.verbose.intValue()).isEqualTo(-3);
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -455,11 +457,11 @@ public class JCommanderTest {
         }
 
         Map<String, JCommander> c = jc.getCommands();
-        Assert.assertEquals(c.size(), commands.length);
+        assertThat(c.size()).isEqualTo(commands.length);
 
         Iterator<String> it = c.keySet().iterator();
         for (int i = 0; i < commands.length; i++) {
-            Assert.assertEquals(it.next(), commandNames[i]);
+            assertThat(it.next()).isEqualTo(commandNames[i]);
         }
     }
 
@@ -498,7 +500,7 @@ public class JCommanderTest {
                 "-inspect", "true"
         };
         jCommander.parse(commands);
-        Assert.assertTrue(arguments.inspect);
+        assertThat(arguments.inspect).isTrue();
     }
 
     public void arity1Success2() {
@@ -508,7 +510,7 @@ public class JCommanderTest {
                 "-inspect", "false"
         };
         jCommander.parse(commands);
-        Assert.assertFalse(arguments.inspect);
+        assertThat(arguments.inspect).isFalse();
     }
 
     @Parameters(commandDescription = "Help for the given commands.")
@@ -536,7 +538,7 @@ public class JCommanderTest {
         ArgsValidate1 a = new ArgsValidate1();
         JCommander jc = new JCommander(a);
         jc.parse("-age", "2");
-        Assert.assertEquals(a.age, Integer.valueOf(2));
+        assertThat(a.age).isEqualTo(Integer.valueOf(2));
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -581,7 +583,7 @@ public class JCommanderTest {
         JCommander jc = new JCommander(validator);
         String paramName = "-name2";
         jc.parse(paramName, "param1");
-        Assert.assertEquals(ArgMultiNameValidator.MultiNameValidator.parsedName, paramName);
+        assertThat(ArgMultiNameValidator.MultiNameValidator.parsedName).isEqualTo(paramName);
     }
 
     @Test
@@ -594,8 +596,8 @@ public class JCommanderTest {
         fw.close();
         Args1 args1 = new Args1();
         JCommander.newBuilder().addObject(args1).build().parse("@" + f.getAbsolutePath());
-        Assert.assertEquals(args1.verbose.intValue(), 2);
-        Assert.assertEquals(args1.groups, "g");
+        assertThat(args1.verbose.intValue()).isEqualTo(2);
+        assertThat(args1.groups).isEqualTo("g");
     }
 
     @Test
@@ -605,7 +607,7 @@ public class JCommanderTest {
         Files.write(f, List.of("-groups a group name with blanks", "-verbose 0"));
         final var args1 = new Args1();
         JCommander.newBuilder().addObject(args1).build().parse("@" + f.toAbsolutePath());
-        Assert.assertEquals(args1.groups, "a group name with blanks");
+        assertThat(args1.groups).isEqualTo("a group name with blanks");
     }
 
     @Test
@@ -615,10 +617,10 @@ public class JCommanderTest {
             Files.write(file, List.of("  -verbose 2", "-debug ", "\t", "-groups g "));
             Args1 args1 = new Args1();
             JCommander.newBuilder().addObject(args1).build().parse("@" + file.toAbsolutePath());
-            Assert.assertEquals(args1.verbose.intValue(), 2);
-            Assert.assertTrue(args1.debug);
-            Assert.assertEquals(args1.groups, "g");
-            Assert.assertEquals(args1.parameters, List.of());
+            assertThat(args1.verbose.intValue()).isEqualTo(2);
+            assertThat(args1.debug).isTrue();
+            assertThat(args1.groups).isEqualTo("g");
+            assertThat(args1.parameters).isEqualTo(List.of());
         } finally {
             Files.deleteIfExists(file);
         }
@@ -639,8 +641,8 @@ public class JCommanderTest {
             Files.write(file, List.of("-Dtheme=dark", "--label=nightly"));
             FileArgs options = new FileArgs();
             JCommander.newBuilder().addObject(options).build().parse("@" + file.toAbsolutePath());
-            Assert.assertEquals(options.definitions, Map.of("theme", "dark"));
-            Assert.assertEquals(options.label, "nightly");
+            assertThat(options.definitions).isEqualTo(Map.of("theme", "dark"));
+            assertThat(options.label).isEqualTo("nightly");
         } finally {
             Files.deleteIfExists(file);
         }
@@ -674,26 +676,26 @@ public class JCommanderTest {
             throw new IllegalStateException("Expected exception to be thrown");
         } catch (ParameterException expected) {
           if (!expected.getMessage().startsWith("Could not read file")) {
-            Assert.fail("Invalid exception message", expected);
+            fail("Invalid exception message", expected);
           }
         }
         jc.setAtFileCharset(utf32);
         jc.parse("@" + f.getAbsolutePath());
-        Assert.assertEquals("\u9731", args1.groups);
+        assertThat("\u9731").isEqualTo(args1.groups);
     }
 
     public void handleEqualSigns() {
         ArgsEquals a = new ArgsEquals();
         JCommander jc = new JCommander(a);
         jc.parse("-args=a=b,b=c");
-        Assert.assertEquals(a.args, "a=b,b=c");
+        assertThat(a.args).isEqualTo("a=b,b=c");
     }
 
     @SuppressWarnings("serial")
     public void handleSets() {
         ArgsWithSet args = new ArgsWithSet();
         JCommander.newBuilder().addObject(args).build().parse("-s", "3,1,2");
-        Assert.assertEquals(args.set, Set.of(1, 2, 3));
+        assertThat(args.set).isEqualTo(Set.of(1, 2, 3));
     }
 
     public void handleSortedSetWithoutConverter() {
@@ -703,7 +705,7 @@ public class JCommanderTest {
         }
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("-s", "3,1,2");
-        Assert.assertEquals(args.set, Set.of(1, 2, 3));
+        assertThat(args.set).isEqualTo(Set.of(1, 2, 3));
     }
 
     public void handleRepeatedLinkedHashSetOption() {
@@ -713,7 +715,7 @@ public class JCommanderTest {
         }
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("-s", "3", "-s", "1,2");
-        Assert.assertEquals(new ArrayList<>(args.set), List.of(3, 1, 2));
+        assertThat(new ArrayList<>(args.set)).isEqualTo(List.of(3, 1, 2));
     }
 
     private static final List<String> V = List.of("a", "b", "c", "d");
@@ -733,8 +735,8 @@ public class JCommanderTest {
     public void variableArity(int count, List<String> var, List<String> main) {
         VariableArity va = new VariableArity(count);
         new JCommander(va).parse("-variable", "a", "b", "c", "d");
-        Assert.assertEquals(var, va.var);
-        Assert.assertEquals(main, va.main);
+        assertThat(var).isEqualTo(va.var);
+        assertThat(main).isEqualTo(va.main);
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -776,7 +778,7 @@ public class JCommanderTest {
         Arg command = new Arg();
         JCommander jc = JCommander.newBuilder().addObject(command).build();
         jc.parse("-colors", "RED");
-        Assert.assertEquals(command.colors.size(), 1);
+        assertThat(command.colors.size()).isEqualTo(1);
     }
 
     public void enumArgs() {
@@ -786,27 +788,26 @@ public class JCommanderTest {
         JCommander jc = JCommander.newBuilder().addObject(args).build();
         jc.parse(argv);
 
-        Assert.assertEquals(args.choice, ArgsEnum.ChoiceType.ONE);
+        assertThat(args.choice).isEqualTo(ArgsEnum.ChoiceType.ONE);
 
         List<ChoiceType> expected = List.of(ChoiceType.ONE, ChoiceType.Two);
-        Assert.assertEquals(expected, args.choices);
+        assertThat(expected).isEqualTo(args.choices);
 
         for (ParameterDescription param : jc.getParameters()) {
             // order can vary depending on JDK version
             if (param.getLongestName().equals("-choice")) {
-                Assert.assertEquals(param.getDescription(),
-                        "Options: " + EnumSet.allOf((Class<? extends Enum>) ArgsEnum.ChoiceType.class));
+                assertThat(param.getDescription()).isEqualTo("Options: " + EnumSet.allOf((Class<? extends Enum>) ArgsEnum.ChoiceType.class));
                 return;
             }
         }
-        Assert.fail("Could not find -choice parameter.");
+        fail("Could not find -choice parameter.");
     }
 
     public void enumArgs2() {
         // issue #266
         ArgsEnum args = new ArgsEnum();
         JCommander.newBuilder().addObject(args).build().parse("-choices", "ONE,Two");
-        Assert.assertEquals(List.of(ChoiceType.ONE, ChoiceType.Two), args.choices);
+        assertThat(List.of(ChoiceType.ONE, ChoiceType.Two)).isEqualTo(args.choices);
     }
 
     public void enumArgsCaseInsensitive() {
@@ -814,7 +815,7 @@ public class JCommanderTest {
         String[] argv = {"-choice", "one"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
 
-        Assert.assertEquals(args.choice, ArgsEnum.ChoiceType.ONE);
+        assertThat(args.choice).isEqualTo(ArgsEnum.ChoiceType.ONE);
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -829,8 +830,8 @@ public class JCommanderTest {
         ArgsList al = new ArgsList();
         JCommander j = new JCommander(al);
         j.parse("-groups", "a,b");
-        Assert.assertEquals(al.groups.getFirst(), "a");
-        Assert.assertEquals(al.groups.get(1), "b");
+        assertThat(al.groups.getFirst()).isEqualTo("a");
+        assertThat(al.groups.get(1)).isEqualTo("b");
     }
 
     @Test
@@ -838,8 +839,8 @@ public class JCommanderTest {
         ArgsList al = new ArgsList();
         JCommander j = new JCommander(al);
         j.parse("-ints", "41,42");
-        Assert.assertEquals(al.ints.getFirst().intValue(), 41);
-        Assert.assertEquals(al.ints.get(1).intValue(), 42);
+        assertThat(al.ints.getFirst().intValue()).isEqualTo(41);
+        assertThat(al.ints.get(1).intValue()).isEqualTo(42);
     }
 
     @Test
@@ -847,10 +848,10 @@ public class JCommanderTest {
         ArgsList al = new ArgsList();
         JCommander j = new JCommander(al);
         j.parse("-hp", "localhost:1000;example.com:1001");
-        Assert.assertEquals(al.hostPorts.getFirst().host, "localhost");
-        Assert.assertEquals(al.hostPorts.getFirst().port.intValue(), 1000);
-        Assert.assertEquals(al.hostPorts.get(1).host, "example.com");
-        Assert.assertEquals(al.hostPorts.get(1).port.intValue(), 1001);
+        assertThat(al.hostPorts.getFirst().host).isEqualTo("localhost");
+        assertThat(al.hostPorts.getFirst().port.intValue()).isEqualTo(1000);
+        assertThat(al.hostPorts.get(1).host).isEqualTo("example.com");
+        assertThat(al.hostPorts.get(1).port.intValue()).isEqualTo(1001);
     }
 
     @Test
@@ -858,8 +859,8 @@ public class JCommanderTest {
         ArgsList al = new ArgsList();
         JCommander j = new JCommander(al);
         j.parse("-hp2", "localhost:1000,example.com:1001");
-        Assert.assertEquals(al.hp2.get(1).host, "example.com");
-        Assert.assertEquals(al.hp2.get(1).port.intValue(), 1001);
+        assertThat(al.hp2.get(1).host).isEqualTo("example.com");
+        assertThat(al.hp2.get(1).port.intValue()).isEqualTo(1001);
     }
 
     @Test
@@ -867,8 +868,8 @@ public class JCommanderTest {
         ArgsList al = new ArgsList();
         JCommander j = new JCommander(al);
         j.parse("-uppercase", "ab,cd");
-        Assert.assertEquals(al.uppercase.getFirst(), "AB");
-        Assert.assertEquals(al.uppercase.get(1), "CD");
+        assertThat(al.uppercase.getFirst()).isEqualTo("AB");
+        assertThat(al.uppercase.get(1)).isEqualTo("CD");
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -887,7 +888,7 @@ public class JCommanderTest {
 
             @Override
             public void validate(String name, String value) throws ParameterException {
-                Assert.assertEquals("a", value);
+                assertThat("a").isEqualTo(value);
             }
         }
 
@@ -948,7 +949,7 @@ public class JCommanderTest {
         Command c = new Command();
         commander.addCommand("command", c);
         commander.parse("command", "-Pparam='name=value'");
-        Assert.assertEquals(c.params.get("param"), "'name=value'");
+        assertThat(c.params.get("param")).isEqualTo("'name=value'");
     }
 
     public void exeParser() {
@@ -976,16 +977,16 @@ public class JCommanderTest {
             String argv[] = {"-paramA", "a1", "a2", "-paramB", "b1", "b2", "b3"};
             Params args = new Params();
             JCommander.newBuilder().addObject(args).build().parse(argv);
-            Assert.assertEquals(args.paramA, List.of("a1", "a2"));
-            Assert.assertEquals(args.paramB, List.of("b1", "b2", "b3"));
+            assertThat(args.paramA).isEqualTo(List.of("a1", "a2"));
+            assertThat(args.paramB).isEqualTo(List.of("b1", "b2", "b3"));
         }
 
         {
             String argv[] = {"-paramA", "a1", "a2", "-paramB", "b1", "-paramA", "a3"};
             Params args = new Params();
             JCommander.newBuilder().addObject(args).build().parse(argv);
-            Assert.assertEquals(args.paramA, List.of("a1", "a2", "a3"));
-            Assert.assertEquals(args.paramB, List.of("b1"));
+            assertThat(args.paramA).isEqualTo(List.of("a1", "a2", "a3"));
+            assertThat(args.paramB).isEqualTo(List.of("b1"));
         }
     }
 
@@ -1037,7 +1038,7 @@ public class JCommanderTest {
             new JCommander(ss).parse("/notAParam");
         } catch (ParameterException ex) {
             boolean result = ex.getMessage().contains("in your arg class");
-            Assert.assertTrue(result);
+            assertThat(result).isTrue();
         }
     }
 
@@ -1051,7 +1052,7 @@ public class JCommanderTest {
         MyClass c = new MyClass();
         String expected = "\"hello\"world";
         new JCommander(c).parse("--param=" + expected);
-        Assert.assertEquals(expected, c.param);
+        assertThat(expected).isEqualTo(c.param);
     }
 
     public void simpleArgsSetter() throws ParseException {
@@ -1060,14 +1061,14 @@ public class JCommanderTest {
                 "-date", "2011-10-26", "-groups", "unit", "a", "b", "c"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
 
-        Assert.assertTrue(args.debug);
-        Assert.assertEquals(args.verbose.intValue(), 2);
-        Assert.assertEquals(args.groups, "unit");
-        Assert.assertEquals(args.parameters, List.of("a", "b", "c"));
-        Assert.assertEquals(args.floa, 1.2f, 0.1f);
-        Assert.assertEquals(args.doub, 1.3f, 0.1f);
-        Assert.assertEquals(args.bigd, new BigDecimal("1.4"));
-        Assert.assertEquals(args.date, new SimpleDateFormat("yyyy-MM-dd").parse("2011-10-26"));
+        assertThat(args.debug).isTrue();
+        assertThat(args.verbose.intValue()).isEqualTo(2);
+        assertThat(args.groups).isEqualTo("unit");
+        assertThat(args.parameters).isEqualTo(List.of("a", "b", "c"));
+        assertThat(args.floa).isCloseTo(1.2f, offset(0.1f));
+        assertThat(args.doub).isCloseTo(1.3, offset(0.1));
+        assertThat(args.bigd).isEqualTo(new BigDecimal("1.4"));
+        assertThat(args.date).isEqualTo(new SimpleDateFormat("yyyy-MM-dd").parse("2011-10-26"));
     }
 
     public void verifyHelp() {
@@ -1082,7 +1083,7 @@ public class JCommanderTest {
         String[] argv = {"--help"};
         JCommander.newBuilder().addObject(args).build().parse(argv);
 
-        Assert.assertTrue(args.help);
+        assertThat(args.help).isTrue();
     }
 
     public void helpTest() {
@@ -1112,8 +1113,8 @@ public class JCommanderTest {
 
         JCommander jc = new JCommander(new Object[]{arg1, arg2});
         jc.parse("-host", "foo");
-        Assert.assertEquals(arg1.host, "foo");
-        Assert.assertEquals(arg2.host, "foo");
+        assertThat(arg1.host).isEqualTo("foo");
+        assertThat(arg2.host).isEqualTo("foo");
     }
 
     @Test(enabled = true, description = "Disable top-level @/ampersand file expansion")
@@ -1128,7 +1129,7 @@ public class JCommanderTest {
         JCommander jc = new JCommander(params);
         jc.setExpandAtSign(false);
         jc.parse("-username", "@tzellman");
-        Assert.assertEquals(params.username, "@tzellman");
+        assertThat(params.username).isEqualTo("@tzellman");
     }
 
     @Test
@@ -1151,9 +1152,9 @@ public class JCommanderTest {
 
             JCommander jc = new JCommander(params);
             jc.parse("-username", "@tzellman", "@" + configFile, "-pastAt", "moreValues");
-            Assert.assertEquals(params.username, "@tzellman");
-            Assert.assertTrue(params.fromFile);
-            Assert.assertEquals(params.pastAt, "moreValues");
+            assertThat(params.username).isEqualTo("@tzellman");
+            assertThat(params.fromFile).isTrue();
+            assertThat(params.pastAt).isEqualTo("moreValues");
         } finally {
             Files.deleteIfExists(configFile);
         }
@@ -1180,7 +1181,7 @@ public class JCommanderTest {
         String[] args = {""};
 
         new JCommander(a).parse(args);
-        Assert.assertEquals(a.params.size(), 1);
+        assertThat(a.params.size()).isEqualTo(1);
 //    Assert.assertEquals();
     }
 
@@ -1195,7 +1196,7 @@ public class JCommanderTest {
         String[] args = {"\"\""};
 
         new JCommander(a).parse(args);
-        Assert.assertEquals(a.params.size(), 1);
+        assertThat(a.params.size()).isEqualTo(1);
 //    Assert.assertEquals();
     }
 
@@ -1206,7 +1207,7 @@ public class JCommanderTest {
         }
         Arg args = new Arg();
         JCommander.newBuilder().addObject(args).build().parse("-rule", "some test");
-        Assert.assertEquals(args.rules, List.of("some test"));
+        assertThat(args.rules).isEqualTo(List.of("some test"));
     }
 
     static class V2 implements IParameterValidator2 {
@@ -1237,8 +1238,8 @@ public class JCommanderTest {
         jc.parse("--host", "h");
 
         jc.setAcceptUnknownOptions(true);
-        Assert.assertEquals(V2.names, List.of("-h", "--host"));
-        Assert.assertTrue(V2.validateCalled);
+        assertThat(V2.names).isEqualTo(List.of("-h", "--host"));
+        assertThat(V2.validateCalled).isTrue();
     }
 
     public void partialValidation() {
@@ -1251,8 +1252,8 @@ public class JCommanderTest {
         jc.setAcceptUnknownOptions(true);
         jc.addObject(a);
         jc.parse("-a", "foo", "-h", "host");
-        Assert.assertEquals(a.host, "host");
-        Assert.assertEquals(jc.getUnknownOptions(), Lists.newArrayList("-a", "foo"));
+        assertThat(a.host).isEqualTo("host");
+        assertThat(jc.getUnknownOptions()).isEqualTo(Lists.newArrayList("-a", "foo"));
     }
 
     public void forceNonOverwritableOptionCanBeSpecifiedOnce() {
@@ -1262,7 +1263,7 @@ public class JCommanderTest {
         }
         Arg a = new Arg();
         JCommander.newBuilder().addObject(a).build().parse("-x", "1");
-        Assert.assertEquals(a.x, "1");
+        assertThat(a.x).isEqualTo("1");
     }
 
     public void forceNonOverwritableOptionCanBeSpecifiedOnceWhenOverwritingIsAllowed() {
@@ -1272,7 +1273,7 @@ public class JCommanderTest {
         }
         Arg a = new Arg();
         JCommander.newBuilder().addObject(a).allowParameterOverwriting(true).build().parse("-x", "1");
-        Assert.assertEquals(a.x, "1");
+        assertThat(a.x).isEqualTo("1");
     }
 
     @Test(expectedExceptions = ParameterException.class,
@@ -1293,7 +1294,7 @@ public class JCommanderTest {
         }
         Arg a = new Arg();
         JCommander.newBuilder().addObject(a).allowParameterOverwriting(true).build().parse("-x", "1", "-x", "2");
-        Assert.assertEquals(a.x, Arrays.asList("1", "2"));
+        assertThat(a.x).isEqualTo(Arrays.asList("1", "2"));
     }
 
     public void optionCanBeRepeatedWhenOverwritingIsAllowed() {
@@ -1303,7 +1304,7 @@ public class JCommanderTest {
         }
         Arg a = new Arg();
         JCommander.newBuilder().addObject(a).allowParameterOverwriting(true).build().parse("-x", "1", "-x", "2");
-        Assert.assertEquals(a.x, "2");
+        assertThat(a.x).isEqualTo("2");
     }
 
     @Test(expectedExceptions = ParameterException.class,
@@ -1326,7 +1327,7 @@ public class JCommanderTest {
         }
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("dev");
-        Assert.assertEquals(args.endpoint, Lists.newArrayList("dev"));
+        assertThat(args.endpoint).isEqualTo(Lists.newArrayList("dev"));
     }
 
     @Test
@@ -1338,7 +1339,7 @@ public class JCommanderTest {
 
         Parameters args = new Parameters();
         JCommander.newBuilder().addObject(args).build().parse("--");
-        Assert.assertTrue(args.mainParameters.isEmpty());
+        assertThat(args.mainParameters.isEmpty()).isTrue();
     }
 
     @Test
@@ -1350,8 +1351,8 @@ public class JCommanderTest {
 
         Parameters args = new Parameters();
         JCommander.newBuilder().addObject(args).build().parse("--", "--");
-        Assert.assertEquals(args.mainParameters.size(), 1);
-        Assert.assertEquals(args.mainParameters.getFirst(), "--");
+        assertThat(args.mainParameters.size()).isEqualTo(1);
+        assertThat(args.mainParameters.getFirst()).isEqualTo("--");
     }
 
     public void dashDashParameter() {
@@ -1364,10 +1365,10 @@ public class JCommanderTest {
 
         Parameters args = new Parameters();
         JCommander.newBuilder().addObject(args).build().parse("-name", "theName", "--", "param1", "param2");
-        Assert.assertEquals(args.name, "theName");
-        Assert.assertEquals(args.mainParameters.size(), 2);
-        Assert.assertEquals(args.mainParameters.getFirst(), "param1");
-        Assert.assertEquals(args.mainParameters.get(1), "param2");
+        assertThat(args.name).isEqualTo("theName");
+        assertThat(args.mainParameters.size()).isEqualTo(2);
+        assertThat(args.mainParameters.getFirst()).isEqualTo("param1");
+        assertThat(args.mainParameters.get(1)).isEqualTo("param2");
     }
 
     public void dashDashParameter2() {
@@ -1380,13 +1381,13 @@ public class JCommanderTest {
 
         Parameters args = new Parameters();
         JCommander.newBuilder().addObject(args).build().parse("param1", "param2", "--", "param3", "-name", "theName");
-        Assert.assertNull(args.name);
-        Assert.assertEquals(args.mainParameters.size(), 5);
-        Assert.assertEquals(args.mainParameters.getFirst(), "param1");
-        Assert.assertEquals(args.mainParameters.get(1), "param2");
-        Assert.assertEquals(args.mainParameters.get(2), "param3");
-        Assert.assertEquals(args.mainParameters.get(3), "-name");
-        Assert.assertEquals(args.mainParameters.get(4), "theName");
+        assertThat(args.name).isNull();
+        assertThat(args.mainParameters.size()).isEqualTo(5);
+        assertThat(args.mainParameters.getFirst()).isEqualTo("param1");
+        assertThat(args.mainParameters.get(1)).isEqualTo("param2");
+        assertThat(args.mainParameters.get(2)).isEqualTo("param3");
+        assertThat(args.mainParameters.get(3)).isEqualTo("-name");
+        assertThat(args.mainParameters.get(4)).isEqualTo("theName");
     }
 
     public void access() {
@@ -1404,7 +1405,7 @@ public class JCommanderTest {
 
         Parameters args = new Parameters();
         JCommander.newBuilder().addObject(args).build().parse("-bar", "1");
-        Assert.assertEquals(args.bar, 1);
+        assertThat(args.bar).isEqualTo(1);
     }
 
     public void noDash() {
@@ -1422,13 +1423,13 @@ public class JCommanderTest {
 
         Parameters args = new Parameters();
         JCommander.newBuilder().addObject(args).build().parse("bar", "1");
-        Assert.assertEquals(args.bar, 1);
+        assertThat(args.bar).isEqualTo(1);
     }
 
     public void commitTest() {
         CommandCommit args = new CommandCommit();
         JCommander.newBuilder().addObject(args).build().parse("--author=cedric");
-        Assert.assertEquals(args.author, "cedric");
+        assertThat(args.author).isEqualTo("cedric");
     }
 
     static class CommandTemplate {
@@ -1448,7 +1449,7 @@ public class JCommanderTest {
         JCommander j = new JCommander();
         j.addCommand("p1", p1);
         j.parse("p1", "hello", "47");
-        Assert.assertEquals(p1.test, 47);
+        assertThat(p1.test).isEqualTo(47);
     }
 
     static class ValuesValidator implements IValueValidator<List<Integer>> {
@@ -1497,9 +1498,9 @@ public class JCommanderTest {
             String value;
         }
 
-        ParameterException error = Assert.expectThrows(ParameterException.class,
+        ParameterException error = catchThrowableOfType(ParameterException.class,
                 () -> JCommander.newBuilder().addObject(new Args()).build().parse("-v", "text"));
-        Assert.assertTrue(error.getCause().getCause() instanceof IllegalStateException);
+        assertThat((error.getCause().getCause() instanceof IllegalStateException)).isTrue();
     }
 
     static class MvParameters {
@@ -1522,9 +1523,9 @@ public class JCommanderTest {
                 .args(new String[]{"--mv", "from", "to"})
                 .build();
 
-        Assert.assertNotNull(args.mvParameters);
-        Assert.assertEquals(args.mvParameters.from, "from");
-        Assert.assertEquals(args.mvParameters.to, "to");
+        assertThat(args.mvParameters).isNotNull();
+        assertThat(args.mvParameters.from).isEqualTo("from");
+        assertThat(args.mvParameters.to).isEqualTo("to");
     }
 
     @Test
@@ -1546,7 +1547,7 @@ public class JCommanderTest {
                 .addCommand("--regenerate", regenerateOption)
                 .args(new String[]{"--generate", "--config", "foo.txt"})
                 .build();
-        Assert.assertEquals(generateOption.configFile.getName(), "foo.txt");
+        assertThat(generateOption.configFile.getName()).isEqualTo("foo.txt");
     }
 
     @Test
@@ -1561,7 +1562,7 @@ public class JCommanderTest {
                 .addObject(args)
                 .args(new String[]{"a"})
                 .build();
-        Assert.assertEquals(args.main, "a");
+        assertThat(args.main).isEqualTo("a");
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -1590,9 +1591,9 @@ public class JCommanderTest {
                 .addObject(args)
                 .args(new String[]{"a", "b"})
                 .build();
-        Assert.assertEquals(args.main.size(), 2);
-        Assert.assertEquals(args.main.getFirst(), "a");
-        Assert.assertEquals(args.main.get(1), "b");
+        assertThat(args.main.size()).isEqualTo(2);
+        assertThat(args.main.getFirst()).isEqualTo("a");
+        assertThat(args.main.get(1)).isEqualTo("b");
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -1622,11 +1623,10 @@ public class JCommanderTest {
                     .addObject(new Args())
                     .args(new String[]{"123", "abc"})
                     .build();
-            Assert.fail("Expected an arity ParameterException");
+            fail("Expected an arity ParameterException");
         } catch (ParameterException ex) {
-            Assert.assertEquals(ex.getMessage(),
-                    "There should be exactly 1 main parameters but 2 were found");
-            Assert.assertEquals(IndexConverter.converted, List.of("123"));
+            assertThat(ex.getMessage()).isEqualTo("There should be exactly 1 main parameters but 2 were found");
+            assertThat(IndexConverter.converted).isEqualTo(List.of("123"));
         }
     }
 
@@ -1639,11 +1639,11 @@ public class JCommanderTest {
 
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("1");
-        Assert.assertEquals(args.value, Integer.valueOf(1));
+        assertThat(args.value).isEqualTo(Integer.valueOf(1));
 
-        ParameterException error = Assert.expectThrows(ParameterException.class,
+        ParameterException error = catchThrowableOfType(ParameterException.class,
                 () -> JCommander.newBuilder().addObject(new Args()).build().parse("0"));
-        Assert.assertEquals(error.getMessage(), "Parameter Default should be strictly positive (found 0)");
+        assertThat(error.getMessage()).isEqualTo("Parameter Default should be strictly positive (found 0)");
     }
 
     static class IncreasingValues implements IValueValidator<List<Integer>> {
@@ -1664,11 +1664,11 @@ public class JCommanderTest {
 
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("1", "2", "3");
-        Assert.assertEquals(args.values, List.of(1, 2, 3));
+        assertThat(args.values).isEqualTo(List.of(1, 2, 3));
 
-        ParameterException error = Assert.expectThrows(ParameterException.class,
+        ParameterException error = catchThrowableOfType(ParameterException.class,
                 () -> JCommander.newBuilder().addObject(new Args()).build().parse("1", "3", "2"));
-        Assert.assertEquals(error.getMessage(), "Not increasing: [1, 3, 2]");
+        assertThat(error.getMessage()).isEqualTo("Not increasing: [1, 3, 2]");
     }
 
     private static final class Index {
@@ -1701,9 +1701,9 @@ public class JCommanderTest {
         Args args = new Args();
         JCommander jcommander =
             JCommander.newBuilder().addObject(args).args(new String[] {"-f", "1"}).build();
-        Assert.assertNull(jcommander.getMainParameter());
-        Assert.assertNull(jcommander.getMainParameterDescription());
-        Assert.assertNull(jcommander.getMainParameterValue());
+        assertThat(jcommander.getMainParameter()).isNull();
+        assertThat(jcommander.getMainParameterDescription()).isNull();
+        assertThat(jcommander.getMainParameterValue()).isNull();
     }
 
     @Test
@@ -1715,7 +1715,7 @@ public class JCommanderTest {
         JCommander jc = new JCommander(args);
 
         jc.parse(path);
-        Assert.assertEquals(file.getAbsolutePath(), args.getPath().getAbsolutePath());
+        assertThat(file.getAbsolutePath()).isEqualTo(args.getPath().getAbsolutePath());
     }
 
     @Test
@@ -1729,7 +1729,7 @@ public class JCommanderTest {
                 .addObject(args)
                 .build()
                 .parse("-L", " ");
-        Assert.assertEquals(args.escapeNl, " ");
+        assertThat(args.escapeNl).isEqualTo(" ");
     }
 
     @Test(enabled = false)
@@ -1776,28 +1776,28 @@ public class JCommanderTest {
         JavaTimeParameters params = new JavaTimeParameters();
         JCommander.newBuilder().addObject(params).build().parse(argv);
 
-        Assert.assertEquals(params.duration, Duration.ofSeconds(90), "Duration parsed incorrectly");
-        Assert.assertEquals(params.instant, Instant.EPOCH, "Instant parsed incorrectly");
+        assertThat(params.duration).as("Duration parsed incorrectly").isEqualTo(Duration.ofSeconds(90));
+        assertThat(params.instant).as("Instant parsed incorrectly").isEqualTo(Instant.EPOCH);
 
         LocalDate localDate = LocalDate.of(1970, 1, 12);
-        Assert.assertEquals(params.localDate, localDate, "LocalDate parsed incorrectly");
+        assertThat(params.localDate).as("LocalDate parsed incorrectly").isEqualTo(localDate);
 
         LocalTime localTime = LocalTime.of(11, 15, 9, 333);
-        Assert.assertEquals(params.localDateTime, LocalDateTime.of(localDate, localTime), "LocalDateTime parsed incorrectly");
+        assertThat(params.localDateTime).as("LocalDateTime parsed incorrectly").isEqualTo(LocalDateTime.of(localDate, localTime));
 
-        Assert.assertEquals(params.localTime, localTime, "LocalTime parsed incorrectly");
+        assertThat(params.localTime).as("LocalTime parsed incorrectly").isEqualTo(localTime);
 
         ZoneOffset zoneOffset = ZoneOffset.ofHours(1);
         OffsetDateTime offsetDateTime = OffsetDateTime.of(localDate, localTime, zoneOffset);
-        Assert.assertEquals(params.offsetDateTime, offsetDateTime, "OffsetDateTime parsed incorrectly");
+        assertThat(params.offsetDateTime).as("OffsetDateTime parsed incorrectly").isEqualTo(offsetDateTime);
 
         OffsetTime offsetTime = OffsetTime.of(localTime, zoneOffset);
-        Assert.assertEquals(params.offsetTime, offsetTime, "OffsetTime parsed incorrectly");
+        assertThat(params.offsetTime).as("OffsetTime parsed incorrectly").isEqualTo(offsetTime);
 
-        Assert.assertEquals(params.period, Period.of(1, 2, 3), "Period parsed incorrectly");
+        assertThat(params.period).as("Period parsed incorrectly").isEqualTo(Period.of(1, 2, 3));
 
         ZonedDateTime zonedDateTime = ZonedDateTime.of(localDate, localTime, ZoneOffset.UTC);
-        Assert.assertEquals(params.zonedDateTime, zonedDateTime, "ZonedDateTime parsed incorrectly");
+        assertThat(params.zonedDateTime).as("ZonedDateTime parsed incorrectly").isEqualTo(zonedDateTime);
     }
 
     @Test
@@ -1813,10 +1813,10 @@ public class JCommanderTest {
 
         ScalarArgs args = new ScalarArgs();
         JCommander.newBuilder().addObject(args).build().parse();
-        Assert.assertNull(args.file);
+        assertThat(args.file).isNull();
 
-        ParameterException error = Assert.expectThrows(ParameterException.class,
+        ParameterException error = catchThrowableOfType(ParameterException.class,
                 () -> JCommander.newBuilder().addObject(new ListArgs()).build().parse());
-        Assert.assertEquals(error.getMessage(), "There should be exactly 2 main parameters but 0 were found");
+        assertThat(error).hasMessage("There should be exactly 2 main parameters but 0 were found");
     }
 }

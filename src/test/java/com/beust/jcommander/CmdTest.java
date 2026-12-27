@@ -1,10 +1,11 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.util.LinkedList;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 
 public class CmdTest {
@@ -61,7 +62,7 @@ public class CmdTest {
     public void testArgsWithoutDefaultCmd(String expected,
             boolean requireDefault, String[] args) {
         if (!requireDefault) {
-            Assert.assertEquals(parseArgs(false, args), expected);
+            assertThat(parseArgs(false, args)).isEqualTo(expected);
         }
     }
 
@@ -72,7 +73,7 @@ public class CmdTest {
             try {
                 parseArgs(false, args);
             } catch (MissingCommandException e) {
-                Assert.assertEquals(e.getUnknownCommand(), args[0]);
+                assertThat(e.getUnknownCommand()).isEqualTo(args[0]);
                 throw e;
             }
         } else {
@@ -84,7 +85,7 @@ public class CmdTest {
     @Test(dataProvider = "testData")
     public void testArgsWithDefaultCmd(String expected, boolean requireDefault,
             String[] args) {
-        Assert.assertEquals(parseArgs(true, args), expected);
+        assertThat(parseArgs(true, args)).isEqualTo(expected);
     }
 
     @Test
@@ -100,7 +101,7 @@ public class CmdTest {
         j.addCommand("wonderful", p2);
         j.setAllowAbbreviatedOptions(true);
         j.parse("wond", "--he", "47");
-        Assert.assertEquals("wonderful", j.getParsedCommand());
-        Assert.assertEquals(47, p2.test);
+        assertThat("wonderful").isEqualTo(j.getParsedCommand());
+        assertThat(47).isEqualTo(p2.test);
     }
 }

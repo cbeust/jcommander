@@ -20,8 +20,9 @@ package com.beust.jcommander;
 
 import com.beust.jcommander.internal.Lists;
 import com.beust.jcommander.internal.Sets;
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Iterator;
 import java.util.List;
@@ -37,9 +38,9 @@ public class DefaultValueTest {
     MyOptsWithEmptyDefaults opts = new MyOptsWithEmptyDefaults();
     JCommander cmd = new JCommander(opts);
     cmd.parse("-a", "anotherValue");
-    Assert.assertEquals(opts.list.size(), 1);
-    Assert.assertEquals(opts.list.getFirst(), "anotherValue");
-    Assert.assertEquals(opts.set.size(), 0);
+    assertThat(opts.list.size()).isEqualTo(1);
+    assertThat(opts.list.getFirst()).isEqualTo("anotherValue");
+    assertThat(opts.set.size()).isEqualTo(0);
   }
 
   @Test
@@ -47,10 +48,10 @@ public class DefaultValueTest {
     MyOptsWithDefaultValues opts = new MyOptsWithDefaultValues();
     JCommander cmd = new JCommander(opts);
     cmd.parse("-a", "anotherValue");
-    Assert.assertEquals(opts.list.size(), 1);
-    Assert.assertEquals(opts.list.getFirst(), "anotherValue");
-    Assert.assertEquals(opts.set.size(), 1);
-    Assert.assertEquals(opts.set.iterator().next(), "defaultValue");
+    assertThat(opts.list.size()).isEqualTo(1);
+    assertThat(opts.list.getFirst()).isEqualTo("anotherValue");
+    assertThat(opts.set.size()).isEqualTo(1);
+    assertThat(opts.set.iterator().next()).isEqualTo("defaultValue");
   }
 
   @Test
@@ -69,13 +70,13 @@ public class DefaultValueTest {
     JCommander cmd = new JCommander(opts);
     cmd.parse("-a", "anotherValue", "-a", "anotherValue2",
               "-b", "anotherValue3", "-b", "anotherValue4");
-    Assert.assertEquals(opts.list.size(), 2);
-    Assert.assertEquals(opts.list.getFirst(), "anotherValue");
-    Assert.assertEquals(opts.list.get(1), "anotherValue2");
-    Assert.assertEquals(opts.set.size(), 2);
+    assertThat(opts.list.size()).isEqualTo(2);
+    assertThat(opts.list.getFirst()).isEqualTo("anotherValue");
+    assertThat(opts.list.get(1)).isEqualTo("anotherValue2");
+    assertThat(opts.set.size()).isEqualTo(2);
     Iterator<String> arg2it = opts.set.iterator();
-    Assert.assertEquals(arg2it.next(), "anotherValue3");
-    Assert.assertEquals(arg2it.next(), "anotherValue4");
+    assertThat(arg2it.next()).isEqualTo("anotherValue3");
+    assertThat(arg2it.next()).isEqualTo("anotherValue4");
   }
 
   public static class MyOpts {

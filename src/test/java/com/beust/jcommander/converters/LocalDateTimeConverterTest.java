@@ -2,12 +2,12 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
 import java.time.Month;
-
-import static org.testng.Assert.assertEquals;
 
 public class LocalDateTimeConverterTest {
 
@@ -17,7 +17,7 @@ public class LocalDateTimeConverterTest {
   public void supportedFormats_ShouldConvert(String value) {
     LocalDateTime actual = converter.convert(value);
     LocalDateTime expected = LocalDateTime.of(2023, Month.MAY, 11, 9, 15, 19);
-    assertEquals(actual, expected, "Incorrectly parsed local date time");
+    assertThat(actual).as("Incorrectly parsed local date time").isEqualTo(expected);
   }
 
   @DataProvider(name = "supported")

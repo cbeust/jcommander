@@ -2,6 +2,8 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.LocalDate;
@@ -9,8 +11,6 @@ import java.time.LocalTime;
 import java.time.Month;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-
-import static org.testng.Assert.assertEquals;
 
 public class ZonedDateTimeConverterTest {
 
@@ -20,7 +20,7 @@ public class ZonedDateTimeConverterTest {
   public void supportedFormats_ShouldConvert(String value, String expectedZoneId) {
     ZonedDateTime actual = converter.convert(value);
     ZonedDateTime expected = ZonedDateTime.of(LocalDate.of(2023, Month.MAY, 11), LocalTime.of(10, 15, 0, 0), ZoneId.of(expectedZoneId));
-    assertEquals(actual, expected, "Incorrectly parsed zoned date time");
+    assertThat(actual).as("Incorrectly parsed zoned date time").isEqualTo(expected);
   }
 
   @DataProvider(name = "supported")

@@ -1,10 +1,11 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Set;
 
@@ -38,11 +39,11 @@ public class MethodSetterTest {
     String[] argv = { "-pairs", "pair0", "pair1", "rest" };
     JCommander.newBuilder().addObject(args).build().parse(argv);
 
-    Assert.assertEquals(args.pairs.size(), 2);
-    Assert.assertEquals(args.pairs.getFirst(), "pair0");
-    Assert.assertEquals(args.pairs.get(1), "pair1");
-    Assert.assertEquals(args.rest.size(), 1);
-    Assert.assertEquals(args.rest.getFirst(), "rest");
+    assertThat(args.pairs.size()).isEqualTo(2);
+    assertThat(args.pairs.getFirst()).isEqualTo("pair0");
+    assertThat(args.pairs.get(1)).isEqualTo("pair1");
+    assertThat(args.rest.size()).isEqualTo(1);
+    assertThat(args.rest.getFirst()).isEqualTo("rest");
   }
 
   @DataProvider
@@ -72,7 +73,7 @@ public class MethodSetterTest {
     Args args = new Args();
     JCommander.newBuilder().addObject(args).build().parse(argv);
 
-    Assert.assertEquals(args.getValues(), expected);
+    assertThat(args.getValues()).isEqualTo(expected);
   }
 
   public void collectionSetterConvertsElements() {
@@ -94,8 +95,8 @@ public class MethodSetterTest {
     JCommander.newBuilder().addObject(args).build()
         .parse("-numbers", "1,2", "-numbers", "3", "-states", "NEW,BLOCKED");
 
-    Assert.assertEquals(args.numbers, List.of(1, 2, 3));
-    Assert.assertEquals(args.states, Set.of(Thread.State.NEW, Thread.State.BLOCKED));
+    assertThat(args.numbers).isEqualTo(List.of(1, 2, 3));
+    assertThat(args.states).isEqualTo(Set.of(Thread.State.NEW, Thread.State.BLOCKED));
   }
 
   public void setterThatThrows() {
@@ -109,10 +110,10 @@ public class MethodSetterTest {
     try {
       JCommander.newBuilder().addObject(new Arg()).build().parse("--host", "host");
     } catch (ParameterException ex) {
-      Assert.assertEquals(ex.getCause(), null);
+      assertThat(ex.getCause()).isEqualTo(null);
       passed = true;
     }
-    Assert.assertTrue(passed, "Should have thrown an exception");
+    assertThat(passed).as("Should have thrown an exception").isTrue();
   }
 
   @Test(expectedExceptions = ParameterException.class)
@@ -126,8 +127,8 @@ public class MethodSetterTest {
     try {
       JCommander.newBuilder().addObject(new Arg()).build().parse("--host", "host");
     } catch (ParameterException ex) {
-      Assert.assertEquals(ex.getCause().getClass(), IllegalArgumentException.class);
-      Assert.assertEquals(ex.getCause().getMessage(), "Illegal host");
+      assertThat(ex.getCause().getClass()).isEqualTo(IllegalArgumentException.class);
+      assertThat(ex.getCause().getMessage()).isEqualTo("Illegal host");
       throw ex;
     }
   }
@@ -148,7 +149,7 @@ public class MethodSetterTest {
     Arg args = new Arg();
     JCommander.newBuilder().addObject(args).build().parse("--port", "42");
 
-    Assert.assertEquals(args.port, Integer.valueOf(42));
+    assertThat(args.port).isEqualTo(Integer.valueOf(42));
   }
 
   public void noGetterButWithField() {
@@ -164,7 +165,7 @@ public class MethodSetterTest {
     JCommander jc = JCommander.newBuilder().addObject(args).build();
     jc.parse("--port", "42");
     ParameterDescription pd = jc.getParameters().getFirst();
-    Assert.assertEquals(pd.getDefault(), 43);
+    assertThat(pd.getDefault()).isEqualTo(43);
   }
 
   @Test(enabled = false)

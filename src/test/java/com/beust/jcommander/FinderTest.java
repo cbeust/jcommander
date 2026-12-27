@@ -3,7 +3,7 @@ package com.beust.jcommander;
 import com.beust.jcommander.JCommanderTest.BaseArgs;
 import com.beust.jcommander.JCommanderTest.ConfigureArgs;
 
-import org.testng.Assert;
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
@@ -22,7 +22,7 @@ public class FinderTest {
     JCommander jc = new JCommander(a);
     jc.setCaseSensitiveOptions(false);
     jc.parse("--PARAM", "foo");
-    Assert.assertEquals(a.param, "foo");
+    assertThat(a.param).isEqualTo("foo");
   }
 
   public void caseInsensitiveCommand() {
@@ -33,7 +33,7 @@ public class FinderTest {
     jc.setCaseSensitiveOptions(false);
     jc.parse("--CONFIGURE");
     String command = jc.getParsedCommand();
-    Assert.assertEquals(command, "--configure");
+    assertThat(command).isEqualTo("--configure");
   }
 
 
@@ -50,7 +50,7 @@ public class FinderTest {
     JCommander jCommander = JCommander.newBuilder().addObject(testJobRunnerArgs).build();
     jCommander.setCaseSensitiveOptions(false);
     jCommander.parse(testValues);
-    Assert.assertEquals("2", testJobRunnerArgs.someParameter2);
+    assertThat("2").isEqualTo(testJobRunnerArgs.someParameter2);
   }
 
   public void abbreviatedOptions() {
@@ -62,7 +62,7 @@ public class FinderTest {
     JCommander jc = new JCommander(a);
     jc.setAllowAbbreviatedOptions(true);
     jc.parse("--par", "foo");
-    Assert.assertEquals(a.param, "foo");
+    assertThat(a.param).isEqualTo("foo");
   }
 
   public void abbreviatedOptionsCaseInsensitive() {
@@ -75,7 +75,7 @@ public class FinderTest {
     jc.setCaseSensitiveOptions(false);
     jc.setAllowAbbreviatedOptions(true);
     jc.parse("--PAR", "foo");
-    Assert.assertEquals(a.param, "foo");
+    assertThat(a.param).isEqualTo("foo");
   }
 
   public void caseInsensitiveOptionWithTurkishDefaultLocale() {
@@ -90,7 +90,7 @@ public class FinderTest {
 
     LocaleTestHelper.withDefaultLocale(Locale.forLanguageTag("tr-TR"), () -> jc.parse("--INPUT", "value"));
 
-    Assert.assertEquals(a.input, "value");
+    assertThat(a.input).isEqualTo("value");
   }
 
   public void abbreviatedOptionsCaseInsensitiveWithTurkishDefaultLocale() {
@@ -106,7 +106,7 @@ public class FinderTest {
 
     LocaleTestHelper.withDefaultLocale(Locale.forLanguageTag("tr-TR"), () -> jc.parse("--INP", "value"));
 
-    Assert.assertEquals(a.input, "value");
+    assertThat(a.input).isEqualTo("value");
   }
 
   public void optionPrefixDoesNotStopVariableArityWithoutASeparator() {
@@ -121,8 +121,8 @@ public class FinderTest {
     Arg a = new Arg();
     new JCommander(a).parse("--files", "--formatter", "test", "--format", "json");
 
-    Assert.assertEquals(a.files, List.of("--formatter", "test"));
-    Assert.assertEquals(a.format, "json");
+    assertThat(a.files).isEqualTo(List.of("--formatter", "test"));
+    assertThat(a.format).isEqualTo("json");
   }
 
   public void caseInsensitiveOptionStopsVariableArityWithTurkishDefaultLocale() {
@@ -141,8 +141,8 @@ public class FinderTest {
     LocaleTestHelper.withDefaultLocale(Locale.forLanguageTag("tr-TR"),
         () -> jc.parse("--files", "first.txt", "--INPUT", "value.txt"));
 
-    Assert.assertEquals(a.files, List.of("first.txt"));
-    Assert.assertEquals(a.input, "value.txt");
+    assertThat(a.files).isEqualTo(List.of("first.txt"));
+    assertThat(a.input).isEqualTo("value.txt");
   }
 
   @Test(expectedExceptions = ParameterException.class)
@@ -157,7 +157,7 @@ public class FinderTest {
     JCommander jc = new JCommander(a);
     jc.setAllowAbbreviatedOptions(true);
     jc.parse("--par", "foo");
-    Assert.assertEquals(a.param, "foo");
+    assertThat(a.param).isEqualTo("foo");
   }
 
   @Test(expectedExceptions = ParameterException.class)
@@ -173,7 +173,7 @@ public class FinderTest {
     jc.setCaseSensitiveOptions(false);
     jc.setAllowAbbreviatedOptions(true);
     jc.parse("--PAR", "foo");
-    Assert.assertEquals(a.param, "foo");
+    assertThat(a.param).isEqualTo("foo");
   }
 
   public void abbreviatedOptionsPreferExactMatch() {
@@ -187,8 +187,8 @@ public class FinderTest {
     JCommander jc = new JCommander(a);
     jc.setAllowAbbreviatedOptions(true);
     jc.parse("--debug", "--debug-level", "3");
-    Assert.assertTrue(a.debug);
-    Assert.assertEquals(a.debugLevel, "3");
+    assertThat(a.debug).isTrue();
+    assertThat(a.debugLevel).isEqualTo("3");
   }
 
   public void abbreviatedOptionsPreferExactMatchCaseInsensitive() {
@@ -203,7 +203,7 @@ public class FinderTest {
     jc.setCaseSensitiveOptions(false);
     jc.setAllowAbbreviatedOptions(true);
     jc.parse("--DEBUG");
-    Assert.assertTrue(a.debug);
+    assertThat(a.debug).isTrue();
   }
 
   public void abbreviationMatchingSeveralNamesOfSameOption() {
@@ -215,7 +215,7 @@ public class FinderTest {
     JCommander jc = new JCommander(a);
     jc.setAllowAbbreviatedOptions(true);
     jc.parse("--par", "foo");
-    Assert.assertEquals(a.param, "foo");
+    assertThat(a.param).isEqualTo("foo");
   }
 
   public void abbreviatedCommandPrefersExactMatch() {
@@ -224,7 +224,7 @@ public class FinderTest {
     jc.addCommand("build", new Object());
     jc.addCommand("build-all", new Object());
     jc.parse("build");
-    Assert.assertEquals(jc.getParsedCommand(), "build");
+    assertThat(jc.getParsedCommand()).isEqualTo("build");
   }
 
   @Test(enabled = false)

@@ -20,11 +20,11 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.Period;
-
-import static org.testng.Assert.assertEquals;
 
 /** Tests {@link PeriodConverter}. */
 public class PeriodConverterTest {
@@ -55,7 +55,7 @@ public class PeriodConverterTest {
    */
   @Test(dataProvider = "periods")
   public void convertsIsoPeriod(String value, Period expected) {
-    assertEquals(converter.convert(value), expected);
+    assertThat(converter.convert(value)).isEqualTo(expected);
   }
 
   /** Checks that the error message identifies the option and the invalid period. */

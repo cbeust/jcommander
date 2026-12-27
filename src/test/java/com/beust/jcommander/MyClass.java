@@ -1,6 +1,6 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
+import static org.assertj.core.api.Assertions.assertThat;
 
 
 @Parameters(separators = "=")
@@ -17,7 +17,7 @@ public class MyClass {
   public static class MyValidator implements IParameterValidator {
     @Override
     public void validate(String name, String value) throws ParameterException {
-      Assert.assertEquals(value, "\"");
+      assertThat(value).isEqualTo("\"");
     }
   }
 

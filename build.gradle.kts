@@ -81,6 +81,7 @@ dependencies {
     listOf("org.testng:testng:7.0.0", "com.fasterxml.jackson.core:jackson-core:2.13.1",
         "com.fasterxml.jackson.core:jackson-annotations:2.13.1")
             .forEach { testImplementation(it) }
+    testImplementation("org.assertj:assertj-core:3.27.7")
     rewrite("org.openrewrite.recipe:rewrite-migrate-java:3.22.0")
 }
 

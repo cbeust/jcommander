@@ -1,10 +1,11 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
 import java.io.ByteArrayInputStream;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.io.InputStream;
 import java.util.List;
 
@@ -57,8 +58,8 @@ public class PasswordTest {
         int expectedPort = 7;
         JCommander.newBuilder().addObject(args).build()
                 .parse("--password", expectedPassword, "--port", String.valueOf(7));
-        Assert.assertEquals(args.getPort(), expectedPort);
-        Assert.assertEquals(args.getPassword(), expectedPassword);
+        assertThat(args.getPort()).isEqualTo(expectedPort);
+        assertThat(args.getPassword()).isEqualTo(expectedPassword);
     }
 
     @Test(dataProvider = "args", expectedExceptions = ParameterException.class)
@@ -75,8 +76,8 @@ public class PasswordTest {
         try {
             System.setIn(new ByteArrayInputStream(password.getBytes()));
             JCommander.newBuilder().addObject(args).build().parse("--port", String.valueOf(port), "--password");
-            Assert.assertEquals(args.getPort(), port);
-            Assert.assertEquals(args.getPassword(), password);
+            assertThat(args.getPort()).isEqualTo(port);
+            assertThat(args.getPassword()).isEqualTo(password);
         } finally {
             System.setIn(stdin);
         }
@@ -106,8 +107,8 @@ public class PasswordTest {
     public void passwordOptionalNotProvided() {
         Args args = new OptionalPasswordTestingArgs();
         JCommander.newBuilder().addObject(args).build().parse("--port", "7");
-        Assert.assertEquals(args.getPort(), 7);
-        Assert.assertEquals(args.getPassword(), null);
+        assertThat(args.getPort()).isEqualTo(7);
+        assertThat(args.getPassword()).isEqualTo(null);
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -126,9 +127,9 @@ public class PasswordTest {
                 .build();
         commander.parse("--password", "synthetic-value", "--port", "7", "--unrecognized", "external-value");
 
-        Assert.assertEquals(args.getPassword(), "synthetic-value");
-        Assert.assertEquals(args.getPort(), 7);
-        Assert.assertEquals(commander.getUnknownOptions(), List.of("--unrecognized", "external-value"));
+        assertThat(args.getPassword()).isEqualTo("synthetic-value");
+        assertThat(args.getPort()).isEqualTo(7);
+        assertThat(commander.getUnknownOptions()).isEqualTo(List.of("--unrecognized", "external-value"));
     }
 
     public static class PasswordAndPortArgs {
@@ -153,10 +154,10 @@ public class PasswordTest {
                 .build();
         commander.parse("first.password", "secretvalue1", "second.password", "secretvalue2", "--port", "8080");
 
-        Assert.assertEquals(args.firstPassword, "secretvalue1");
-        Assert.assertEquals(args.secondPassword, "secretvalue2");
-        Assert.assertEquals(args.port, 8080);
-        Assert.assertEquals(commander.getUnknownOptions(), List.of());
+        assertThat(args.firstPassword).isEqualTo("secretvalue1");
+        assertThat(args.secondPassword).isEqualTo("secretvalue2");
+        assertThat(args.port).isEqualTo(8080);
+        assertThat(commander.getUnknownOptions()).isEqualTo(List.of());
     }
 
     @Test
@@ -170,10 +171,10 @@ public class PasswordTest {
         commander.parse("first.password", "secretvalue1", "second.password", "secretvalue2",
                 "service.host", "localhost", "--port", "8080");
 
-        Assert.assertEquals(args.firstPassword, "secretvalue1");
-        Assert.assertEquals(args.secondPassword, "secretvalue2");
-        Assert.assertEquals(args.port, 8080);
-        Assert.assertEquals(commander.getUnknownOptions(), List.of("service.host", "localhost"));
+        assertThat(args.firstPassword).isEqualTo("secretvalue1");
+        assertThat(args.secondPassword).isEqualTo("secretvalue2");
+        assertThat(args.port).isEqualTo(8080);
+        assertThat(commander.getUnknownOptions()).isEqualTo(List.of("service.host", "localhost"));
     }
 
     public static class PasswordAndMainParameterArgs {
@@ -193,8 +194,8 @@ public class PasswordTest {
                 .build()
                 .parse("--password", "secretvalue", "a.txt", "b.txt");
 
-        Assert.assertEquals(args.password, "secretvalue");
-        Assert.assertEquals(args.files, List.of("a.txt", "b.txt"));
+        assertThat(args.password).isEqualTo("secretvalue");
+        assertThat(args.files).isEqualTo(List.of("a.txt", "b.txt"));
     }
 
 }

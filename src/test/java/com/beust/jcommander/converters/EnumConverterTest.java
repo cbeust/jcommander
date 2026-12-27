@@ -22,7 +22,9 @@ import com.beust.jcommander.LocaleTestHelper;
 
 import java.util.Locale;
 
-import org.testng.Assert;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
@@ -34,24 +36,24 @@ public class EnumConverterTest {
     
     @Test
     public void testMatch() {
-        Assert.assertEquals(Season.AUTUMN, SEASON_ENUM_CONVERTER.convert("AUTUMN"));
+        assertThat(Season.AUTUMN).isEqualTo(SEASON_ENUM_CONVERTER.convert("AUTUMN"));
     }
     
     @Test
     public void testMatchLowerCase() {
-        Assert.assertEquals(Season.AUTUMN, SEASON_ENUM_CONVERTER.convert("autumn"));
+        assertThat(Season.AUTUMN).isEqualTo(SEASON_ENUM_CONVERTER.convert("autumn"));
     }
     
     @Test
     public void testMatchWithToString() {
-        Assert.assertEquals(Resolution.R_4K, RESOLUTION_ENUM_CONVERTER.convert("4k"));
-        Assert.assertEquals(Resolution.R_1080P, RESOLUTION_ENUM_CONVERTER.convert("1080P"));
+        assertThat(Resolution.R_4K).isEqualTo(RESOLUTION_ENUM_CONVERTER.convert("4k"));
+        assertThat(Resolution.R_1080P).isEqualTo(RESOLUTION_ENUM_CONVERTER.convert("1080P"));
     }
     
     @Test
     public void testNoMatch() {
-        Assert.assertThrows(() -> SEASON_ENUM_CONVERTER.convert("XXX"));
-        Assert.assertThrows(() -> RESOLUTION_ENUM_CONVERTER.convert("XXX"));
+        assertThatThrownBy(() -> SEASON_ENUM_CONVERTER.convert("XXX"));
+        assertThatThrownBy(() -> RESOLUTION_ENUM_CONVERTER.convert("XXX"));
     }
     
     @DataProvider(name = "turkishLocaleValues")
@@ -66,7 +68,7 @@ public class EnumConverterTest {
     @Test(dataProvider = "turkishLocaleValues")
     public void testMatchWithTurkishDefaultLocale(EnumConverter<?> converter, String value, Enum<?> expected) {
         LocaleTestHelper.withDefaultLocale(Locale.forLanguageTag("tr-TR"),
-                () -> Assert.assertEquals(converter.convert(value), expected));
+                () -> assertThat(converter.convert(value)).isEqualTo(expected));
     }
 
     private enum Season {

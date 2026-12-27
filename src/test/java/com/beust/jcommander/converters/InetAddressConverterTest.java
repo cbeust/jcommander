@@ -21,8 +21,9 @@ package com.beust.jcommander.converters;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Test
 public class InetAddressConverterTest {
@@ -56,7 +57,7 @@ public class InetAddressConverterTest {
 	}
 
 	private void test(String string) throws UnknownHostException {
-		Assert.assertEquals(INET_ADDRESS_CONVERTER.convert(string), LOOPBACK_ADDRESS);
+		assertThat(INET_ADDRESS_CONVERTER.convert(string)).isEqualTo(LOOPBACK_ADDRESS);
 
 	}
 }

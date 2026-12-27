@@ -2,14 +2,14 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.LocalDateTime;
 import java.time.Month;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-
-import static org.testng.Assert.assertEquals;
 
 public class OffsetDateTimeTest {
 
@@ -19,7 +19,7 @@ public class OffsetDateTimeTest {
   public void supportedFormats_ShouldConvert(String value) {
     OffsetDateTime actual = converter.convert(value);
     OffsetDateTime expected = OffsetDateTime.of(LocalDateTime.of(2023, Month.MAY, 11, 9, 15, 19), ZoneOffset.UTC);
-    assertEquals(actual, expected, "Incorrectly parsed offset date time");
+    assertThat(actual).as("Incorrectly parsed offset date time").isEqualTo(expected);
   }
 
   @DataProvider(name = "supported")

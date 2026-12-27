@@ -3,8 +3,9 @@ package com.beust.jcommander.internal;
 import java.io.IOException;
 import java.io.InputStream;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Test
 public class DefaultConsoleTest {
@@ -17,13 +18,13 @@ public class DefaultConsoleTest {
 
       in.setData("password1\n");
       char[] password = console.readPassword(false);
-      Assert.assertEquals(password, "password1".toCharArray());
-      Assert.assertFalse(in.isClosedCalled(), "System.in stream shouldn't be closed");
+      assertThat(password).isEqualTo("password1".toCharArray());
+      assertThat(in.isClosedCalled()).as("System.in stream shouldn't be closed").isFalse();
 
       in.setData("password2\n");
       password = console.readPassword(false);
-      Assert.assertEquals(password, "password2".toCharArray());
-      Assert.assertFalse(in.isClosedCalled(), "System.in stream shouldn't be closed");
+      assertThat(password).isEqualTo("password2".toCharArray());
+      assertThat(in.isClosedCalled()).as("System.in stream shouldn't be closed").isFalse();
     } finally {
       System.setIn(inBackup);
     }

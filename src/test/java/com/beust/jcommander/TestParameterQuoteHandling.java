@@ -2,8 +2,9 @@ package com.beust.jcommander;
 
 import java.util.List;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Parameters(separators = "=", commandDescription = "Just for testing quote handling.")
 public class TestParameterQuoteHandling {
@@ -18,18 +19,18 @@ public class TestParameterQuoteHandling {
     public void testParameterHavingQuotes() {
         JCommander jc = new JCommander(this);
         jc.parse("--aParameter=\"X\"");
-        Assert.assertNotNull(aParameter);
+        assertThat(aParameter).isNotNull();
         // as of JCommander 1.74/75
-        Assert.assertEquals(aParameter, "\"X\"", "Expect \"X\" for JCommander 1.74/75 and more recent");
+        assertThat(aParameter).as("Expect \"X\" for JCommander 1.74/75 and more recent").isEqualTo("\"X\"");
     }
 
     @Test
     public void testParameterListHavingQuotes() {
         JCommander jc = new JCommander(this);
         jc.parse("--aParameterList=\"X,Y\"");
-        Assert.assertNotNull(aParameterList);
-        Assert.assertEquals(aParameterList.size(), 2);
-        Assert.assertEquals(aParameterList.getFirst(), "\"X");
-        Assert.assertEquals(aParameterList.get(1), "Y\"");
+        assertThat(aParameterList).isNotNull();
+        assertThat(aParameterList.size()).isEqualTo(2);
+        assertThat(aParameterList.getFirst()).isEqualTo("\"X");
+        assertThat(aParameterList.get(1)).isEqualTo("Y\"");
     }
 }

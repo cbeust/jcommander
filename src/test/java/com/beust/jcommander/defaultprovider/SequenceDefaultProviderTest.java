@@ -18,14 +18,13 @@
 
 package com.beust.jcommander.defaultprovider;
 
-import static org.testng.Assert.*;
-import static org.testng.Assert.assertEquals;
-
 import java.util.function.Function;
 
 import org.testng.annotations.Test;
 
 import com.beust.jcommander.IDefaultProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public final class SequenceDefaultProviderTest {
 
@@ -41,7 +40,7 @@ public final class SequenceDefaultProviderTest {
         final var defaultValue = defaultProvider.getDefaultValueFor("test");
 
 		// then
-		assertEquals(defaultValue, "one");
+		assertThat(defaultValue).isEqualTo("one");
 	}
 
     	@Test
@@ -56,7 +55,7 @@ public final class SequenceDefaultProviderTest {
         final var defaultValue = defaultProvider.getDefaultValueFor("test");
 
 		// then
-		assertEquals(defaultValue, null);
+		assertThat(defaultValue).isEqualTo(null);
 	}
 
     private static final IDefaultProvider always(final String defaultValue) {
