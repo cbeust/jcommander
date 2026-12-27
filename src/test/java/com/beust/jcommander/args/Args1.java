@@ -19,16 +19,15 @@
 package com.beust.jcommander.args;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Date;
-
-import org.testng.collections.Lists;
 
 import com.beust.jcommander.Parameter;
 
 public class Args1 {
   @Parameter
-  public List<String> parameters = Lists.newArrayList();
+  public List<String> parameters = new ArrayList<>();
 
   @Parameter(names = { "-log", "-verbose" }, description = "Level of verbosity", required = true)
   public Integer verbose;

@@ -22,8 +22,7 @@ import com.beust.jcommander.HostPort;
 import com.beust.jcommander.HostPortConverter;
 import com.beust.jcommander.Parameter;
 
-import org.testng.collections.Lists;
-
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,7 +32,7 @@ import java.util.List;
  */
 public class ArgsMainParameter2 implements IHostPorts {
   @Parameter(converter = HostPortConverter.class)
-  public List<HostPort> parameters = Lists.newArrayList();
+  public List<HostPort> parameters = new ArrayList<>();
 
   public List<HostPort> getHostPorts() {
     return parameters;

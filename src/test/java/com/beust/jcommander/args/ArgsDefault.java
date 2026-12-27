@@ -20,13 +20,12 @@ package com.beust.jcommander.args;
 
 import com.beust.jcommander.Parameter;
 
-import org.testng.collections.Lists;
-
+import java.util.ArrayList;
 import java.util.List;
 
 public class ArgsDefault {
   @Parameter
-  public List<String> parameters = Lists.newArrayList();
+  public List<String> parameters = new ArrayList<>();
 
   @Parameter(names = "-log", description = "Level of verbosity")
   public Integer log = 1;

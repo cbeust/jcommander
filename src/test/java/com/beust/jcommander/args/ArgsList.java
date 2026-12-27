@@ -6,8 +6,7 @@ import com.beust.jcommander.IStringConverter;
 import com.beust.jcommander.Parameter;
 import com.beust.jcommander.converters.IParameterSplitter;
 
-import org.testng.collections.Lists;
-
+import java.util.ArrayList;
 import java.util.List;
 
 public class ArgsList {
@@ -28,7 +27,7 @@ public class ArgsList {
 
   public static class UppercaseConverter implements IStringConverter<List<String>> {
     public List<String> convert(String value) {
-      List<String> result = Lists.newArrayList();
+      List<String> result = new ArrayList<>();
       String[] s = value.split(",");
       for (String p : s) {
         result.add(p.toUpperCase());
