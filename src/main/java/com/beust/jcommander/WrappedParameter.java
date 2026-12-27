@@ -3,7 +3,8 @@ package com.beust.jcommander;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.LinkedHashMap;
+import java.lang.reflect.Modifier;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -133,10 +134,12 @@ public class WrappedParameter {
   @SuppressWarnings("unchecked")
   private Map<String, String> newDynamicMap(Parameterized parameterized) {
     Class<?> type = parameterized.getType();
-    if (type.isAssignableFrom(LinkedHashMap.class)) return new LinkedHashMap<>();
-    if (type.isAssignableFrom(TreeMap.class)) return new TreeMap<>();
-    if (type.isAssignableFrom(ConcurrentHashMap.class)) return new ConcurrentHashMap<>();
-    if (type.isAssignableFrom(ConcurrentSkipListMap.class)) return new ConcurrentSkipListMap<>();
+    if (Modifier.isAbstract(type.getModifiers())) {
+      if (type.isAssignableFrom(HashMap.class)) return new HashMap<>();
+      if (type.isAssignableFrom(TreeMap.class)) return new TreeMap<>();
+      if (type.isAssignableFrom(ConcurrentHashMap.class)) return new ConcurrentHashMap<>();
+      if (type.isAssignableFrom(ConcurrentSkipListMap.class)) return new ConcurrentSkipListMap<>();
+    }
 
     try {
       return (Map<String, String>) type.getConstructor().newInstance();
