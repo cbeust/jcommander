@@ -24,8 +24,9 @@ import com.beust.jcommander.args.ArgsMainParameter1;
 import com.beust.jcommander.args.ArgsMainParameter2;
 import com.beust.jcommander.args.IHostPorts;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Map;
 
@@ -52,8 +53,8 @@ public class ConverterFactoryTest {
         jc.addConverterFactory(CONVERTER_FACTORY);
         jc.parse("-hostport", "example.com:8080");
 
-        Assert.assertEquals(a.hostPort.host, "example.com");
-        Assert.assertEquals(a.hostPort.port.intValue(), 8080);
+        assertThat(a.hostPort.host).isEqualTo("example.com");
+        assertThat(a.hostPort.port.intValue()).isEqualTo(8080);
     }
 
     /**
@@ -65,10 +66,10 @@ public class ConverterFactoryTest {
         if (f != null) jc.addConverterFactory(f);
         if (f2 != null) jc.addConverterInstanceFactory(f2);
         jc.parse("a.com:10", "b.com:20");
-        Assert.assertEquals(a.getHostPorts().getFirst().host, "a.com");
-        Assert.assertEquals(a.getHostPorts().getFirst().port.intValue(), 10);
-        Assert.assertEquals(a.getHostPorts().get(1).host, "b.com");
-        Assert.assertEquals(a.getHostPorts().get(1).port.intValue(), 20);
+        assertThat(a.getHostPorts().getFirst().host).isEqualTo("a.com");
+        assertThat(a.getHostPorts().getFirst().port.intValue()).isEqualTo(10);
+        assertThat(a.getHostPorts().get(1).host).isEqualTo("b.com");
+        assertThat(a.getHostPorts().get(1).port.intValue()).isEqualTo(20);
     }
 
     @Test
@@ -110,8 +111,8 @@ public class ConverterFactoryTest {
         if (f != null) jc.addConverterFactory(f);
         if (f2 != null) jc.addConverterInstanceFactory(f2);
         jc.parse("example.com:8080");
-        Assert.assertEquals(a.hostPort.host, "example.com");
-        Assert.assertEquals(a.hostPort.port.intValue(), 8080);
+        assertThat(a.hostPort.host).isEqualTo("example.com");
+        assertThat(a.hostPort.port.intValue()).isEqualTo(8080);
     }
 
     @Test
@@ -160,7 +161,7 @@ public class ConverterFactoryTest {
 
         jc.addCommand("foo", new ArgsConverterFactory());
         jc.parse("-verbose", "42");
-        Assert.assertEquals(a.verbose.intValue(), 142);
+        assertThat(a.verbose.intValue()).isEqualTo(142);
     }
 }
 

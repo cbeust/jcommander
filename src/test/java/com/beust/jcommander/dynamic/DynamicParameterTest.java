@@ -4,7 +4,6 @@ import com.beust.jcommander.DynamicParameter;
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterException;
 import com.beust.jcommander.internal.Maps;
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.HashMap;
@@ -14,6 +13,10 @@ import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentNavigableMap;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 @Test
 public class DynamicParameterTest {
@@ -32,7 +35,7 @@ public class DynamicParameterTest {
   private void simple(String... parameters) {
     DSimple ds = new DSimple();
     new JCommander(ds).parse(parameters);
-    Assert.assertEquals(ds.params, Maps.newHashMap("a", "b", "c", "d"));
+    assertThat(ds.params).isEqualTo(Maps.newHashMap("a", "b", "c", "d"));
   }
 
   public void simpleWithSpaces() {
@@ -53,19 +56,19 @@ public class DynamicParameterTest {
     JCommander jc = new JCommander(args);
     StringBuilder usage = new StringBuilder();
     jc.getUsageFormatter().usage(usage);
-    Assert.assertNull(args.attributes);
-    Assert.assertTrue(usage.toString().contains("Syntax: -tkey=value"));
-    Assert.assertFalse(usage.toString().contains("Default: {}"));
+    assertThat(args.attributes).isNull();
+    assertThat(usage.toString()).contains("Syntax: -tkey=value");
+    assertThat(usage.toString()).doesNotContain("Default: {}");
 
     jc.parse("-tfirst=one", "--attribute", "second=two", "-tfirst=updated");
-    Assert.assertEquals(args.attributes.getClass(), HashMap.class);
-    Assert.assertEquals(args.attributes, Map.of("first", "updated", "second", "two"));
+    assertThat(args.attributes).isExactlyInstanceOf(HashMap.class);
+    assertThat(args.attributes).isEqualTo(Map.of("first", "updated", "second", "two"));
   }
 
   public void omittedRequiredMapStaysNull() {
     RequiredAttributes args = new RequiredAttributes();
-    Assert.assertThrows(ParameterException.class, () -> new JCommander(args).parse());
-    Assert.assertNull(args.attributes);
+    assertThatThrownBy(() -> new JCommander(args).parse()).isInstanceOf(ParameterException.class);
+    assertThat(args.attributes).isNull();
   }
 
   public void initializesSortedAndConcurrentMaps() {
@@ -79,10 +82,10 @@ public class DynamicParameterTest {
     }
     Args args = new Args();
     new JCommander(args).parse("-sz=last", "-sa=first", "-ckey=value", "-nkey=value");
-    Assert.assertEquals(args.sorted.firstKey(), "a");
-    Assert.assertEquals(args.sorted.lastKey(), "z");
-    Assert.assertEquals(args.concurrent.get("key"), "value");
-    Assert.assertEquals(args.navigable.get("key"), "value");
+    assertThat(args.sorted.firstKey()).isEqualTo("a");
+    assertThat(args.sorted.lastKey()).isEqualTo("z");
+    assertThat(args.concurrent.get("key")).isEqualTo("value");
+    assertThat(args.navigable.get("key")).isEqualTo("value");
   }
 
   public void initializesConcreteMapsAndPreservesExistingInstances() {
@@ -96,13 +99,13 @@ public class DynamicParameterTest {
     }
     Args args = new Args();
     new JCommander(args).parse("-mkey=value", "-tfirst=one", "-hkey=value");
-    Assert.assertEquals(args.map.getClass(), HashMap.class);
-    Assert.assertEquals(args.map.get("key"), "value");
-    Assert.assertEquals(args.table.get("key"), "value");
+    assertThat(args.map).isExactlyInstanceOf(HashMap.class);
+    assertThat(args.map.get("key")).isEqualTo("value");
+    assertThat(args.table.get("key")).isEqualTo("value");
     TreeMap<String, String> original = args.tree;
     new JCommander(args).parse("-tsecond=two");
-    Assert.assertSame(args.tree, original);
-    Assert.assertEquals(args.tree, Map.of("first", "one", "second", "two"));
+    assertThat(args.tree).isSameAs(original);
+    assertThat(args.tree).isEqualTo(Map.of("first", "one", "second", "two"));
   }
 
   private interface CustomMap extends Map<String, String> {}
@@ -113,11 +116,11 @@ public class DynamicParameterTest {
       private CustomMap attributes;
     }
     Args args = new Args();
-    ParameterException error = Assert.expectThrows(ParameterException.class,
+    ParameterException error = catchThrowableOfType(ParameterException.class,
         () -> new JCommander(args).parse("-tkey=value"));
-    Assert.assertTrue(error.getMessage().contains("attributes"));
-    Assert.assertTrue(error.getMessage().contains("CustomMap"));
-    Assert.assertNull(args.attributes);
+    assertThat(error).hasMessageContaining("attributes");
+    assertThat(error).hasMessageContaining("CustomMap");
+    assertThat(args.attributes).isNull();
   }
 
   public void usage() {
@@ -131,8 +134,8 @@ public class DynamicParameterTest {
   public void differentAssignment() {
     DSimple ds = new DSimple();
     new JCommander(ds).parse("-D", "a=b", "-A", "c@d");
-    Assert.assertEquals(ds.params, Maps.newHashMap("a", "b"));
-    Assert.assertEquals(ds.params2, Maps.newHashMap("c", "d"));
+    assertThat(ds.params).isEqualTo(Maps.newHashMap("a", "b"));
+    assertThat(ds.params2).isEqualTo(Maps.newHashMap("c", "d"));
   }
 
   @Test(enabled = false)
@@ -145,7 +148,7 @@ public class DynamicParameterTest {
   public void shouldNotBreakSimilarParameter() {
     ShadowingParameter shadowingParameter = new ShadowingParameter();
     new JCommander(shadowingParameter).parse("-abc", "abc", "-ab", "a=b");
-    Assert.assertEquals(shadowingParameter.abc, "abc");
-    Assert.assertEquals(shadowingParameter.ab.get("a"), "b");
+    assertThat(shadowingParameter.abc).isEqualTo("abc");
+    assertThat(shadowingParameter.ab.get("a")).isEqualTo("b");
   }
 }

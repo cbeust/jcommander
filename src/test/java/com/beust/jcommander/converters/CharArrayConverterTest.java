@@ -20,8 +20,9 @@ package com.beust.jcommander.converters;
 
 import java.net.UnknownHostException;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Test
 public class CharArrayConverterTest {
@@ -31,7 +32,7 @@ public class CharArrayConverterTest {
 
 	@Test
 	public void testString() throws UnknownHostException {
-		Assert.assertEquals(CONVERTER.convert(FIXTURE), FIXTURE.toCharArray());
+		assertThat(CONVERTER.convert(FIXTURE)).isEqualTo(FIXTURE.toCharArray());
 	}
 
 }

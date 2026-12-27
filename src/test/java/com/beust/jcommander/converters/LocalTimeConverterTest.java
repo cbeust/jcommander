@@ -2,11 +2,11 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.LocalTime;
-
-import static org.testng.Assert.assertEquals;
 
 public class LocalTimeConverterTest {
 
@@ -16,7 +16,7 @@ public class LocalTimeConverterTest {
   public void supportedFormats_ShouldConvert(String value) {
     LocalTime actual = converter.convert(value);
     LocalTime expected = LocalTime.of(10, 11, 0, 0);
-    assertEquals(actual, expected, "Incorrectly parsed local time");
+    assertThat(actual).as("Incorrectly parsed local time").isEqualTo(expected);
   }
 
   @DataProvider(name = "supported")

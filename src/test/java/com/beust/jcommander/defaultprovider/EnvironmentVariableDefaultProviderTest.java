@@ -18,8 +18,7 @@
 
 package com.beust.jcommander.defaultprovider;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.function.Function;
 
@@ -34,11 +33,11 @@ public final class EnvironmentVariableDefaultProviderTest {
         IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
                 name -> "--foobar 123 --foo-bar 456 /foobar 789");
 
-        assertNull(provider.getDefaultValueFor("--foo"));
-        assertNull(provider.getDefaultValueFor("/foo"));
-        assertEquals(provider.getDefaultValueFor("--foobar"), "123");
-        assertEquals(provider.getDefaultValueFor("--foo-bar"), "456");
-        assertEquals(provider.getDefaultValueFor("/foobar"), "789");
+        assertThat(provider.getDefaultValueFor("--foo")).isNull();
+        assertThat(provider.getDefaultValueFor("/foo")).isNull();
+        assertThat(provider.getDefaultValueFor("--foobar")).isEqualTo("123");
+        assertThat(provider.getDefaultValueFor("--foo-bar")).isEqualTo("456");
+        assertThat(provider.getDefaultValueFor("/foobar")).isEqualTo("789");
     }
 
     @Test
@@ -46,8 +45,8 @@ public final class EnvironmentVariableDefaultProviderTest {
         IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-",
                 name -> "--foo 'first value' --foobar second");
 
-        assertEquals(provider.getDefaultValueFor("--foo"), "first value");
-        assertEquals(provider.getDefaultValueFor("--foobar"), "second");
+        assertThat(provider.getDefaultValueFor("--foo")).isEqualTo("first value");
+        assertThat(provider.getDefaultValueFor("--foobar")).isEqualTo("second");
     }
 
     @Test
@@ -55,9 +54,9 @@ public final class EnvironmentVariableDefaultProviderTest {
         IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
                 name -> "--host my-server --file conf/app.yml --flag");
 
-        assertEquals(provider.getDefaultValueFor("--host"), "my-server");
-        assertEquals(provider.getDefaultValueFor("--file"), "conf/app.yml");
-        assertEquals(provider.getDefaultValueFor("--flag"), "true");
+        assertThat(provider.getDefaultValueFor("--host")).isEqualTo("my-server");
+        assertThat(provider.getDefaultValueFor("--file")).isEqualTo("conf/app.yml");
+        assertThat(provider.getDefaultValueFor("--flag")).isEqualTo("true");
     }
 
     @Test
@@ -65,7 +64,7 @@ public final class EnvironmentVariableDefaultProviderTest {
         IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-",
                 name -> "--foobar value --foo");
 
-        assertEquals(provider.getDefaultValueFor("--foo"), "true");
+        assertThat(provider.getDefaultValueFor("--foo")).isEqualTo("true");
     }
 
 	@Test
@@ -82,11 +81,11 @@ public final class EnvironmentVariableDefaultProviderTest {
 		final String doubleQuotedValue = defaultProvider.getDefaultValueFor("--double-quoted-value");
 
 		// then
-		assertNull(nonExistentValue);
-		assertEquals(someOption, "true");
-		assertEquals(simpleValue, "ABC");
-		assertEquals(quotedValue, "A BC");
-		assertEquals(doubleQuotedValue, "AB C");
+		assertThat(nonExistentValue).isNull();
+		assertThat(someOption).isEqualTo("true");
+		assertThat(simpleValue).isEqualTo("ABC");
+		assertThat(quotedValue).isEqualTo("A BC");
+		assertThat(doubleQuotedValue).isEqualTo("AB C");
 	}
 
     @Test
@@ -94,14 +93,14 @@ public final class EnvironmentVariableDefaultProviderTest {
         IDefaultProvider dashLast = new EnvironmentVariableDefaultProvider(null, "/-",
                 name -> "--foo bar /baz qux");
 
-        assertEquals(dashLast.getDefaultValueFor("--foo"), "bar");
-        assertEquals(dashLast.getDefaultValueFor("/baz"), "qux");
+        assertThat(dashLast.getDefaultValueFor("--foo")).isEqualTo("bar");
+        assertThat(dashLast.getDefaultValueFor("/baz")).isEqualTo("qux");
 
         IDefaultProvider dashInMiddle = new EnvironmentVariableDefaultProvider(null, "+-/",
                 name -> "--dir .config +flag");
 
-        assertEquals(dashInMiddle.getDefaultValueFor("--dir"), ".config");
-        assertEquals(dashInMiddle.getDefaultValueFor("+flag"), "true");
+        assertThat(dashInMiddle.getDefaultValueFor("--dir")).isEqualTo(".config");
+        assertThat(dashInMiddle.getDefaultValueFor("+flag")).isEqualTo("true");
     }
 
 }

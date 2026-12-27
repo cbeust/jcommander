@@ -1,7 +1,8 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * <p>Test that parent classes and interfaces are used correctly</p>
@@ -102,10 +103,10 @@ public class TypeHierarchyTest {
         commander.parse("--validate","-n","child-one","--count","14","--again","22","--available");
 
         // test values through entire hierarchy
-        Assert.assertTrue(child.isValidate());
-        Assert.assertTrue(child.isAvailable());
-        Assert.assertEquals(14, child.getCount());
-        Assert.assertEquals(22, child.getCountAgain());
-        Assert.assertEquals("child-one", child.getName());
+        assertThat(child.isValidate()).isTrue();
+        assertThat(child.isAvailable()).isTrue();
+        assertThat(14).isEqualTo(child.getCount());
+        assertThat(22).isEqualTo(child.getCountAgain());
+        assertThat("child-one").isEqualTo(child.getName());
     }
 }

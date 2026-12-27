@@ -1,11 +1,12 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 public class SetOfEnumTest {
 
@@ -28,7 +29,7 @@ public class SetOfEnumTest {
                 .addObject(args)
                 .build()
                 .parse("--season", "SPRING,AUTUMN");
-        Assert.assertEquals(EnumSet.of(Season.SPRING, Season.AUTUMN), args.seasons);
+        assertThat(EnumSet.of(Season.SPRING, Season.AUTUMN)).isEqualTo(args.seasons);
     }
 
     public static void main(String[] args) {

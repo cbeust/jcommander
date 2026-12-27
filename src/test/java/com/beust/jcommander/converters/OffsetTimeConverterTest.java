@@ -2,13 +2,13 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.time.LocalTime;
 import java.time.OffsetTime;
 import java.time.ZoneOffset;
-
-import static org.testng.Assert.assertEquals;
 
 public class OffsetTimeConverterTest {
 
@@ -18,7 +18,7 @@ public class OffsetTimeConverterTest {
   public void supportedFormats_ShouldConvert(String value) {
     OffsetTime actual = converter.convert(value);
     OffsetTime expected = OffsetTime.of(LocalTime.of(10, 11, 0, 0), ZoneOffset.UTC);
-    assertEquals(actual, expected, "Incorrectly parsed offset time");
+    assertThat(actual).as("Incorrectly parsed offset time").isEqualTo(expected);
   }
 
   @DataProvider(name = "supported")

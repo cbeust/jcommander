@@ -20,7 +20,9 @@ package com.beust.jcommander.command;
 
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterException;
-import org.testng.Assert;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import org.testng.annotations.Test;
 
 import java.util.List;
@@ -41,10 +43,10 @@ public class CommandAliasTest {
     jc.addCommand("add", add, "a");
     jc.parse("a", "-i", "A.java");
 
-    Assert.assertEquals(jc.getParsedCommand(), "add");
-    Assert.assertEquals(jc.getParsedAlias(), "a");
-    Assert.assertEquals(add.interactive.booleanValue(), true);
-    Assert.assertEquals(add.patterns, List.of("A.java"));
+    assertThat(jc.getParsedCommand()).isEqualTo("add");
+    assertThat(jc.getParsedAlias()).isEqualTo("a");
+    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
   @Test
@@ -64,11 +66,11 @@ public class CommandAliasTest {
     jc.addCommand("commit", commit, "ci", "cmt");
     jc.parse(alias, "--amend", "--author", "jack", "file1.txt");
 
-    Assert.assertEquals(jc.getParsedCommand(), "commit");
-    Assert.assertEquals(jc.getParsedAlias(), alias);
-    Assert.assertEquals(commit.amend.booleanValue(), true);
-    Assert.assertEquals(commit.author, "jack");
-    Assert.assertEquals(commit.files, List.of("file1.txt"));
+    assertThat(jc.getParsedCommand()).isEqualTo("commit");
+    assertThat(jc.getParsedAlias()).isEqualTo(alias);
+    assertThat(commit.amend.booleanValue()).isEqualTo(true);
+    assertThat(commit.author).isEqualTo("jack");
+    assertThat(commit.files).isEqualTo(List.of("file1.txt"));
   }
 
   @Test
@@ -81,9 +83,9 @@ public class CommandAliasTest {
     jc.addCommand("commit", commit, "ci", "cmt");
     jc.parse("a", "-i", "A.java");
 
-    Assert.assertEquals(jc.getParsedCommand(), "add");
-    Assert.assertEquals(add.interactive.booleanValue(), true);
-    Assert.assertEquals(add.patterns, List.of("A.java"));
+    assertThat(jc.getParsedCommand()).isEqualTo("add");
+    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
   @Test
@@ -95,12 +97,12 @@ public class CommandAliasTest {
     CommandCommit commit = new CommandCommit();
     try {
       jc.addCommand("commit", commit, "ci", "xx");
-      Assert.fail("Should not be able to register clashing alias 'xx'");
+      fail("Should not be able to register clashing alias 'xx'");
     } catch (ParameterException pe) {
       //Make sure the message mentions that "xx" aliases is already
       //defined for "add" command
-      Assert.assertTrue(pe.getMessage().contains("xx"));
-      Assert.assertTrue(pe.getMessage().contains("add"));
+      assertThat(pe.getMessage().contains("xx")).isTrue();
+      assertThat(pe.getMessage().contains("add")).isTrue();
     }
   }
 
@@ -108,8 +110,8 @@ public class CommandAliasTest {
   public void mainCommandReturnsNullsForGetCommandAndGetParsedAlias() {
     CommandMain cm = new CommandMain();
     JCommander jc = new JCommander(cm);
-    Assert.assertNull(jc.getParsedCommand());
-    Assert.assertNull(jc.getParsedAlias());
+    assertThat(jc.getParsedCommand()).isNull();
+    assertThat(jc.getParsedAlias()).isNull();
   }
 
   @Test
@@ -170,6 +172,6 @@ public class CommandAliasTest {
     Matcher m = Pattern.compile(pattern).matcher(input);
     int matches = 0;
     while (m.find()) matches++;
-    Assert.assertEquals(matches, times);
+    assertThat(matches).isEqualTo(times);
   }
 }

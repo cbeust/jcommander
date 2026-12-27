@@ -20,8 +20,9 @@ package com.beust.jcommander.converters;
 
 import java.nio.charset.StandardCharsets;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests {@link CharsetConverter}.
@@ -44,7 +45,7 @@ public class CharsetConverterTest {
 	}
 
 	private void test(String string) {
-		Assert.assertEquals(CONVERTER.convert(string), StandardCharsets.UTF_8);
+		assertThat(CONVERTER.convert(string)).isEqualTo(StandardCharsets.UTF_8);
 
 	}
 }

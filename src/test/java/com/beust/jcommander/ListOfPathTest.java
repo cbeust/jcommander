@@ -1,9 +1,10 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.nio.file.Path;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 
 public class ListOfPathTest {
@@ -24,7 +25,7 @@ public class ListOfPathTest {
                 .parse("--paths", "/home/foo,/var/lib/bar");
 
         // then
-        Assert.assertEquals(args.paths, List.of(Path.of("/home/foo"), Path.of("/var/lib/bar")));
+        assertThat(args.paths).isEqualTo(List.of(Path.of("/home/foo"), Path.of("/var/lib/bar")));
     }
 
     public static void main(String[] args) {

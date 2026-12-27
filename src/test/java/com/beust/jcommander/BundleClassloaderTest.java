@@ -1,9 +1,10 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.io.File;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -48,13 +49,13 @@ public class BundleClassloaderTest {
             JCommander test = jc.findCommandByAlias("test");
 
             final ParameterDescription pd = test.getParameters().getFirst();
-            Assert.assertEquals(pd.getDescription(), "Option");
+            assertThat(pd.getDescription()).isEqualTo("Option");
 
             final StringBuilder sb = new StringBuilder();
             jc.usage(sb);
 
             final String usage = sb.toString();
-            Assert.assertTrue(usage.contains("A command description"));
+            assertThat(usage.contains("A command description")).isTrue();
         });
     }
 

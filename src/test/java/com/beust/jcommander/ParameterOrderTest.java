@@ -1,9 +1,10 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.ArrayList;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Map;
 
@@ -101,7 +102,7 @@ public class ParameterOrderTest {
         order.add(trimmed);
       }
     }
-    Assert.assertEquals(order, List.of(expected));
+    assertThat(order).isEqualTo(List.of(expected));
   }
 
   private static class WithoutOrder {

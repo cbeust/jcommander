@@ -4,9 +4,11 @@ import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterDescription;
 import com.beust.jcommander.Parameterized;
 import java.util.Collection;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.HashMap;
 import java.util.Map;
-import org.testng.Assert;
+
 import org.testng.annotations.Test;
 
 
@@ -48,9 +50,9 @@ public class ParameterizedParserTest {
     testFields(jcommander, EXPECTED_MAP);
 
     jcommander.parse(ARGS);
-    Assert.assertTrue(EXPECTED_VERSION.equals(commandOptions.version), "Version is not " + EXPECTED_VERSION);
-    Assert.assertTrue(EXPECTED_STACK_LEVEL == commandOptions.subCommands.stackLevel, "Stack level field is not" + EXPECTED_STACK_LEVEL);
-    Assert.assertTrue(EXPECTED_LOG_LEVEL.equals(commandOptions.subCommands.loggingLevel), "Log level is not " + EXPECTED_LOG_LEVEL);
+    assertThat(EXPECTED_VERSION.equals(commandOptions.version)).as("Version is not " + EXPECTED_VERSION).isTrue();
+    assertThat(EXPECTED_STACK_LEVEL == commandOptions.subCommands.stackLevel).as("Stack level field is not" + EXPECTED_STACK_LEVEL).isTrue();
+    assertThat(EXPECTED_LOG_LEVEL.equals(commandOptions.subCommands.loggingLevel)).as("Log level is not " + EXPECTED_LOG_LEVEL).isTrue();
   }
   
   @Test
@@ -64,9 +66,9 @@ public class ParameterizedParserTest {
     testFields(jcommander, EXPECTED_MAP);
 
     jcommander.parse(ARGS);
-    Assert.assertTrue(EXPECTED_VERSION.equals(commandOptions.version), "Version is not " + EXPECTED_VERSION);
-    Assert.assertTrue(EXPECTED_STACK_LEVEL == commandOptions.subCommands.stackLevel, "Stack level field is not" + EXPECTED_STACK_LEVEL);
-    Assert.assertTrue(EXPECTED_LOG_LEVEL.equals(commandOptions.subCommands.loggingLevel), "Log level is not " + EXPECTED_LOG_LEVEL);
+    assertThat(EXPECTED_VERSION.equals(commandOptions.version)).as("Version is not " + EXPECTED_VERSION).isTrue();
+    assertThat(EXPECTED_STACK_LEVEL == commandOptions.subCommands.stackLevel).as("Stack level field is not" + EXPECTED_STACK_LEVEL).isTrue();
+    assertThat(EXPECTED_LOG_LEVEL.equals(commandOptions.subCommands.loggingLevel)).as("Log level is not " + EXPECTED_LOG_LEVEL).isTrue();
   }
 
   @Test
@@ -77,8 +79,8 @@ public class ParameterizedParserTest {
     jCommander.addObject(builder);
 
     jCommander.parse("--direct-property", "SomeDirectProperty", "--base-property", "SomeBaseProperty");
-    Assert.assertEquals("SomeDirectProperty", builder.directProperty);
-    Assert.assertEquals("SomeBaseProperty", builder.baseProperty);
+    assertThat("SomeDirectProperty").isEqualTo(builder.directProperty);
+    assertThat("SomeBaseProperty").isEqualTo(builder.baseProperty);
   }
   
   public void testFields(JCommander jcommander, Map<String, Boolean> expectedMap) {
@@ -86,12 +88,12 @@ public class ParameterizedParserTest {
 
     Collection<ParameterDescription> paramDescs = fields.values();
     for (ParameterDescription paramDesc : paramDescs) {
-      Assert.assertTrue(expectedMap.containsKey(paramDesc.getNames()), "Parameter not in the expected: " + paramDesc.getNames());
+      assertThat(expectedMap.containsKey(paramDesc.getNames())).as("Parameter not in the expected: " + paramDesc.getNames()).isTrue();
       expectedMap.put(paramDesc.getNames(), Boolean.TRUE);
     }
     
-    Assert.assertTrue(expectedMap.containsKey(StandardCommandClassExample_01.PARAM_VERSION), "Version field not found");
-    Assert.assertTrue(expectedMap.containsKey(StandardCommandClassExample_02.PARAM_STACK_LEVEL), "Stack level field not found");
-    Assert.assertTrue(expectedMap.containsKey(StandardCommandClassExample_02.PARAM_LOG_LEVEL), "Log level field not found");
+    assertThat(expectedMap.containsKey(StandardCommandClassExample_01.PARAM_VERSION)).as("Version field not found").isTrue();
+    assertThat(expectedMap.containsKey(StandardCommandClassExample_02.PARAM_STACK_LEVEL)).as("Stack level field not found").isTrue();
+    assertThat(expectedMap.containsKey(StandardCommandClassExample_02.PARAM_LOG_LEVEL)).as("Log level field not found").isTrue();
   }
 }

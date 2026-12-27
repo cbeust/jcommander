@@ -1,9 +1,9 @@
 package com.beust.jcommander.converters;
 
 import java.util.List;
-
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 @Test
 public class CommaParameterSplitterTest {
@@ -13,15 +13,15 @@ public class CommaParameterSplitterTest {
   @Test
   public void testSplit() {
     // An empty string becomes an empty list.
-    Assert.assertEquals(List.of(), SPLITTER.split(""));
+    assertThat(List.of()).isEqualTo(SPLITTER.split(""));
 
     // Whitespace is unaltered.
-    Assert.assertEquals(List.of("  "), SPLITTER.split("  "));
+    assertThat(List.of("  ")).isEqualTo(SPLITTER.split("  "));
 
     // Single value.
-    Assert.assertEquals(List.of("abc"), SPLITTER.split("abc"));
+    assertThat(List.of("abc")).isEqualTo(SPLITTER.split("abc"));
 
     // Multiple values.
-    Assert.assertEquals(List.of("a", "b", "c"), SPLITTER.split("a,b,c"));
+    assertThat(List.of("a", "b", "c")).isEqualTo(SPLITTER.split("a,b,c"));
   }
 }

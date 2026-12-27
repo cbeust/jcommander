@@ -21,8 +21,9 @@ package com.beust.jcommander;
 import com.beust.jcommander.args.ArgsDefault;
 import com.beust.jcommander.defaultprovider.PropertyFileDefaultProvider;
 
-import org.testng.Assert;
 import org.testng.annotations.DataProvider;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.io.IOException;
@@ -54,27 +55,27 @@ public class DefaultProviderTest {
   public void defaultProvider1() {
     ArgsDefault a = defaultProvider(DEFAULT_PROVIDER, "f");
 
-    Assert.assertEquals(a.groups, "42");
-    Assert.assertEquals(a.level, 42);
-    Assert.assertEquals(a.log.intValue(), 42);
+    assertThat(a.groups).isEqualTo("42");
+    assertThat(a.level).isEqualTo(42);
+    assertThat(a.log.intValue()).isEqualTo(42);
   }
 
   @Test
   public void defaultProvider2() {
     ArgsDefault a = defaultProvider(DEFAULT_PROVIDER, "-groups", "foo", "f");
 
-    Assert.assertEquals(a.groups, "foo");
-    Assert.assertEquals(a.level, 42);
-    Assert.assertEquals(a.log.intValue(), 42);
+    assertThat(a.groups).isEqualTo("foo");
+    assertThat(a.level).isEqualTo(42);
+    assertThat(a.log.intValue()).isEqualTo(42);
   }
 
   @Test
   public void defaultProvider3() {
     ArgsDefault a = defaultProvider(DEFAULT_PROVIDER, "-groups", "foo", "-level", "13", "f");
 
-    Assert.assertEquals(a.groups, "foo");
-    Assert.assertEquals(a.level, 13);
-    Assert.assertEquals(a.log.intValue(), 42);
+    assertThat(a.groups).isEqualTo("foo");
+    assertThat(a.level).isEqualTo(13);
+    assertThat(a.log.intValue()).isEqualTo(42);
   }
 
   @Test
@@ -82,27 +83,27 @@ public class DefaultProviderTest {
     ArgsDefault a = defaultProvider(DEFAULT_PROVIDER,
         "-log", "19", "-groups", "foo", "-level", "13", "f");
 
-    Assert.assertEquals(a.groups, "foo");
-    Assert.assertEquals(a.level, 13);
-    Assert.assertEquals(a.log.intValue(), 19);
+    assertThat(a.groups).isEqualTo("foo");
+    assertThat(a.level).isEqualTo(13);
+    assertThat(a.log.intValue()).isEqualTo(19);
   }
 
   @Test
   public void propertyFileDefaultProvider1() {
     ArgsDefault a = defaultProvider(new PropertyFileDefaultProvider(), "f");
 
-    Assert.assertEquals(a.groups, "unit");
-    Assert.assertEquals(a.level, 17);
-    Assert.assertEquals(a.log.intValue(), 18);
+    assertThat(a.groups).isEqualTo("unit");
+    assertThat(a.level).isEqualTo(17);
+    assertThat(a.log.intValue()).isEqualTo(18);
   }
 
   @Test
   public void propertyFileDefaultProvider2() {
     ArgsDefault a = defaultProvider(new PropertyFileDefaultProvider(), "-groups", "foo", "f");
     
-    Assert.assertEquals(a.groups, "foo");
-    Assert.assertEquals(a.level, 17);
-    Assert.assertEquals(a.log.intValue(), 18);
+    assertThat(a.groups).isEqualTo("foo");
+    assertThat(a.level).isEqualTo(17);
+    assertThat(a.log.intValue()).isEqualTo(18);
   }
 
   @Test
@@ -110,9 +111,9 @@ public class DefaultProviderTest {
     ArgsDefault a = defaultProvider(new PropertyFileDefaultProvider(),
         "-groups", "foo", "-level", "13", "f");
 
-    Assert.assertEquals(a.groups, "foo");
-    Assert.assertEquals(a.level, 13);
-    Assert.assertEquals(a.log.intValue(), 18);
+    assertThat(a.groups).isEqualTo("foo");
+    assertThat(a.level).isEqualTo(13);
+    assertThat(a.log.intValue()).isEqualTo(18);
   }
 
   @Test
@@ -120,9 +121,9 @@ public class DefaultProviderTest {
     ArgsDefault a = defaultProvider(new PropertyFileDefaultProvider(),
         "-log", "19", "-groups", "foo", "-level", "13", "f");
 
-    Assert.assertEquals(a.groups, "foo");
-    Assert.assertEquals(a.level, 13);
-    Assert.assertEquals(a.log.intValue(), 19);
+    assertThat(a.groups).isEqualTo("foo");
+    assertThat(a.level).isEqualTo(13);
+    assertThat(a.log.intValue()).isEqualTo(19);
   }
 
   @Test
@@ -132,9 +133,9 @@ public class DefaultProviderTest {
     Files.write(f, Set.of("groups the file group", "level 123", "log 456"));
     final var a = defaultProvider(new PropertyFileDefaultProvider(f));
 
-    Assert.assertEquals(a.groups, "the file group");
-    Assert.assertEquals(a.level, 123);
-    Assert.assertEquals(a.log.intValue(), 456);
+    assertThat(a.groups).isEqualTo("the file group");
+    assertThat(a.level).isEqualTo(123);
+    assertThat(a.log.intValue()).isEqualTo(456);
   }
 
   @Test
@@ -145,9 +146,9 @@ public class DefaultProviderTest {
     final var a = defaultProvider(new PropertyFileDefaultProvider(f,
         optionName -> optionName.replaceFirst("^-+", "").replace("e", "_").toUpperCase()));
 
-    Assert.assertEquals(a.groups, "the file group");
-    Assert.assertEquals(a.level, 123);
-    Assert.assertEquals(a.log.intValue(), 456);
+    assertThat(a.groups).isEqualTo("the file group");
+    assertThat(a.level).isEqualTo(123);
+    assertThat(a.log.intValue()).isEqualTo(456);
   }
 
   @Test
@@ -168,7 +169,7 @@ public class DefaultProviderTest {
     jc.setDefaultProvider(defaultProvider);
     jc.parse();
 
-    Assert.assertEquals(a.log.intValue(), 1);
+    assertThat(a.log.intValue()).isEqualTo(1);
   }
 
   @DataProvider
@@ -187,7 +188,7 @@ public class DefaultProviderTest {
         .defaultProvider(name -> "--label".equals(name) ? first : second)
         .build().parse();
 
-    Assert.assertEquals(args.labels, expected);
+    assertThat(args.labels).isEqualTo(expected);
   }
 
   @Test
@@ -197,7 +198,7 @@ public class DefaultProviderTest {
         .defaultProvider(name -> "default")
         .build().parse("-l", "first", "--label", "second");
 
-    Assert.assertEquals(args.labels, List.of("first", "second"));
+    assertThat(args.labels).isEqualTo(List.of("first", "second"));
   }
 
   @Test
@@ -215,7 +216,7 @@ public class DefaultProviderTest {
         .defaultProvider(name -> "hello")
         .build().parse();
 
-    Assert.assertEquals(args.labels, List.of("hello"));
+    assertThat(args.labels).isEqualTo(List.of("hello"));
   }
 
   @Test
@@ -229,7 +230,7 @@ public class DefaultProviderTest {
         .defaultProvider(name -> "answer=42")
         .build().parse();
 
-    Assert.assertEquals(args.values, Map.of("answer", "42"));
+    assertThat(args.values).isEqualTo(Map.of("answer", "42"));
   }
 
   private static class ArgsWithAliases {

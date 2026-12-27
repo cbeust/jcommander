@@ -20,8 +20,9 @@ package com.beust.jcommander.converters;
 
 import java.nio.ByteOrder;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Tests {@link ByteOrderConverter}.
@@ -35,7 +36,7 @@ public class ByteOrderConverterTest {
 
 	@Test
 	public void testBigEndian() {
-		Assert.assertEquals(CONVERTER.convert("BIG_ENDIAN"), ByteOrder.BIG_ENDIAN);
+		assertThat(CONVERTER.convert("BIG_ENDIAN")).isEqualTo(ByteOrder.BIG_ENDIAN);
 	}
 
 	@Test(expectedExceptions = IllegalArgumentException.class)
@@ -45,7 +46,7 @@ public class ByteOrderConverterTest {
 
 	@Test
 	public void testLittleEndian() {
-		Assert.assertEquals(CONVERTER.convert("Little_Endian"), ByteOrder.LITTLE_ENDIAN);
+		assertThat(CONVERTER.convert("Little_Endian")).isEqualTo(ByteOrder.LITTLE_ENDIAN);
 	}
 
 }

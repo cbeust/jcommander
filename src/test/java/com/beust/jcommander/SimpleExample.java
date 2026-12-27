@@ -4,9 +4,9 @@ import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Test;
 
 import java.io.PrintWriter;
-import java.io.StringWriter;
 
-import static org.testng.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
+import java.io.StringWriter;
 
 class Main {
     static PrintWriter out;
@@ -38,13 +38,13 @@ public class SimpleExample {
     @Test
     public void testLongArgs() {
         Main.main("--length", "512", "--pattern", "2");
-        assertEquals("512 2", out.toString());
+        assertThat("512 2").isEqualTo(out.toString());
     }
 
     @Test
     public void testShortArgs() {
         Main.main("-l", "256", "-p", "171");
-        assertEquals("256 171", out.toString());
+        assertThat("256 171").isEqualTo(out.toString());
     }
 
 }

@@ -1,9 +1,10 @@
 package com.beust.jcommander;
 
-import org.testng.Assert;
 import org.testng.annotations.Test;
 
 import java.util.LinkedList;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 
 public class VariableArityTest {
@@ -54,13 +55,13 @@ public class VariableArityTest {
 
     com.parse(split);
 
-    Assert.assertNotEquals(config.seed, 0);
-    Assert.assertEquals(config.modelMatrixFile, List.of("foo"));
-    Assert.assertEquals(config.featureFile, List.of("foo"));
-    Assert.assertEquals(config.seed, 1024);
-    Assert.assertEquals(config.configFile, List.of("foo"));
-    Assert.assertEquals(config.outputFile, "foo");
-    Assert.assertEquals(config.j, List.of("--compilation_level", "WHITESPACE_ONLY", "--language_in=ECMASCRIPT5", "-bar", "baz", "-faz", "--more-options"));
+    assertThat(config.seed).isNotEqualTo(0);
+    assertThat(config.modelMatrixFile).isEqualTo(List.of("foo"));
+    assertThat(config.featureFile).isEqualTo(List.of("foo"));
+    assertThat(config.seed).isEqualTo(1024);
+    assertThat(config.configFile).isEqualTo(List.of("foo"));
+    assertThat(config.outputFile).isEqualTo("foo");
+    assertThat(config.j).isEqualTo(List.of("--compilation_level", "WHITESPACE_ONLY", "--language_in=ECMASCRIPT5", "-bar", "baz", "-faz", "--more-options"));
   }
 
   @Parameters(separators = "=")
@@ -78,12 +79,12 @@ public class VariableArityTest {
 
     com.parse(input);
 
-    Assert.assertNotEquals(config.seed, 0);
-    Assert.assertEquals(config.modelMatrixFile, List.of("foo"));
-    Assert.assertEquals(config.featureFile, List.of("foo"));
-    Assert.assertEquals(config.seed, 1024);
-    Assert.assertEquals(config.outputFile, "out.txt");
-    Assert.assertEquals(config.configFile, List.of("foo", "bar"));
+    assertThat(config.seed).isNotEqualTo(0);
+    assertThat(config.modelMatrixFile).isEqualTo(List.of("foo"));
+    assertThat(config.featureFile).isEqualTo(List.of("foo"));
+    assertThat(config.seed).isEqualTo(1024);
+    assertThat(config.outputFile).isEqualTo("out.txt");
+    assertThat(config.configFile).isEqualTo(List.of("foo", "bar"));
   }
 
   public static void main(String[] args) {

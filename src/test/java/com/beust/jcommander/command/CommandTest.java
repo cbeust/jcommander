@@ -21,7 +21,8 @@ package com.beust.jcommander.command;
 import com.beust.jcommander.ArgsValidate2;
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterException;
-import org.testng.Assert;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
 
 import java.io.File;
@@ -38,9 +39,9 @@ public class CommandTest {
     jc.addCommand("commit", commit);
     jc.parse("add", "-i", "A.java");
 
-    Assert.assertEquals(jc.getParsedCommand(), "add");
-    Assert.assertEquals(add.interactive.booleanValue(), true);
-    Assert.assertEquals(add.patterns, List.of("A.java"));
+    assertThat(jc.getParsedCommand()).isEqualTo("add");
+    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
   @Test(expectedExceptions = ParameterException.class)
@@ -61,9 +62,9 @@ public class CommandTest {
     jc.addCommand("commit", commit);
     jc.parse("add", "-i", "A.java");
 
-    Assert.assertEquals(jc.getParsedCommand(), "add");
-    Assert.assertEquals(add.interactive.booleanValue(), true);
-    Assert.assertEquals(add.patterns, List.of("A.java"));
+    assertThat(jc.getParsedCommand()).isEqualTo("add");
+    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
   @Test
@@ -76,11 +77,11 @@ public class CommandTest {
     jc.addCommand("commit", commit);
     jc.parse("-v", "commit", "--amend", "--author=cbeust", "A.java", "B.java");
 
-    Assert.assertTrue(cm.verbose);
-    Assert.assertEquals(jc.getParsedCommand(), "commit");
-    Assert.assertTrue(commit.amend);
-    Assert.assertEquals(commit.author, "cbeust");
-    Assert.assertEquals(commit.files, List.of("A.java", "B.java"));
+    assertThat(cm.verbose).isTrue();
+    assertThat(jc.getParsedCommand()).isEqualTo("commit");
+    assertThat(commit.amend).isTrue();
+    assertThat(commit.author).isEqualTo("cbeust");
+    assertThat(commit.files).isEqualTo(List.of("A.java", "B.java"));
   }
 
     @Test
@@ -93,16 +94,16 @@ public class CommandTest {
         jc.addCommand("hidden", hidden);
         jc.parse("hidden", "-i", "A.java");
 
-        Assert.assertEquals(jc.getParsedCommand(), "hidden");
-        Assert.assertEquals(hidden.interactive.booleanValue(), true);
-        Assert.assertEquals(hidden.patterns, List.of("A.java"));
+        assertThat(jc.getParsedCommand()).isEqualTo("hidden");
+        assertThat(hidden.interactive.booleanValue()).isEqualTo(true);
+        assertThat(hidden.patterns).isEqualTo(List.of("A.java"));
 
         jc.setProgramName("TestCommander");
         StringBuilder out = new StringBuilder();
         jc.getUsageFormatter().usage(out);
 
-        Assert.assertTrue(out.toString().contains("add      Add file contents to the index"));
-        Assert.assertFalse(out.toString().contains("hidden      Hidden command to add file contents to the index"));
+        assertThat(out.toString().contains("add      Add file contents to the index")).isTrue();
+        assertThat(out.toString().contains("hidden      Hidden command to add file contents to the index")).isFalse();
     }
 
   @Test
@@ -116,7 +117,7 @@ public class CommandTest {
     StringBuilder out = new StringBuilder();
     jc.getUsageFormatter().usage(out);
 
-    Assert.assertTrue(out.toString().contains("no-annotation"));
+    assertThat(out.toString().contains("no-annotation")).isTrue();
   }
 
   @Test
@@ -131,7 +132,7 @@ public class CommandTest {
     StringBuilder out = new StringBuilder();
     jc.getUsageFormatter().usage(out);
     String firstLine = out.toString().split("\n")[0];
-    Assert.assertFalse(firstLine.endsWith(" "), "Usage should not have trailing spaces");
+    assertThat(firstLine.endsWith(" ")).as("Usage should not have trailing spaces").isFalse();
   }
 
   @Test(expectedExceptions = ParameterException.class)
@@ -150,7 +151,7 @@ public class CommandTest {
     sub.template = null;
     jc.addCommand("sub", sub);
     jc.parseWithoutValidation("sub", "-template", "foo");
-    Assert.assertEquals(sub.template, new File("foo"));
+    assertThat(sub.template).isEqualTo(new File("foo"));
 
   }
 
