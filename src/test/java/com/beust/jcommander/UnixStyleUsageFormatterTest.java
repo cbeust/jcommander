@@ -88,7 +88,7 @@ public class UnixStyleUsageFormatterTest {
 
         //verify
         for (String line : sb.toString().split("\n")) {
-            assertThat(line.length() <= jc.getColumnSize()).as("line length < column size").isTrue();
+            assertThat(line).as("line length").hasSizeLessThanOrEqualTo(jc.getColumnSize());
         }
     }
 
@@ -106,7 +106,7 @@ public class UnixStyleUsageFormatterTest {
 
         //verify
         for (String line : sb.toString().split("\n")) {
-            assertThat(line.length() <= jc.getColumnSize()).as("line length < column size").isTrue();
+            assertThat(line).as("line length").hasSizeLessThanOrEqualTo(jc.getColumnSize());
         }
     }
 
@@ -124,7 +124,7 @@ public class UnixStyleUsageFormatterTest {
 
         //verify
         for (String line : sb.toString().split("\n")) {
-            assertThat(line.length() <= jc.getColumnSize()).as("line length < column size").isTrue();
+            assertThat(line).as("line length").hasSizeLessThanOrEqualTo(jc.getColumnSize());
         }
     }
 
@@ -137,7 +137,7 @@ public class UnixStyleUsageFormatterTest {
         StringBuilder sb = new StringBuilder();
         jcommander.getUsageFormatter().usage(sb);
 
-        assertThat(sb.toString().contains(programName)).isTrue();
+        assertThat(sb.toString()).contains(programName);
         assertThat(jcommander.getProgramName()).isEqualTo(programName);
     }
 
@@ -156,7 +156,7 @@ public class UnixStyleUsageFormatterTest {
         jcommander.setProgramName("main");
         StringBuilder sb = new StringBuilder();
         jcommander.getUsageFormatter().usage(sb);
-        assertThat(sb.toString().indexOf("options")).isEqualTo(-1);
+        assertThat(sb.toString()).doesNotContain("options");
     }
 
     @Test
@@ -199,7 +199,7 @@ public class UnixStyleUsageFormatterTest {
         StringBuilder sb = new StringBuilder();
         jc.getUsageFormatter().usage(sb);
         String usage = sb.toString();
-        assertThat(usage.contains("text")).isTrue();
+        assertThat(usage).contains("text");
     }
 
     @Test
@@ -232,7 +232,7 @@ public class UnixStyleUsageFormatterTest {
             jc.parse("-h");
             fail("Should have thrown a required parameter exception");
         } catch (ParameterException e) {
-            assertThat(e.getMessage().contains("are required")).isTrue();
+            assertThat(e).hasMessageContaining("are required");
         }
         assertThat(argsHelp.help).isTrue();
     }
@@ -277,7 +277,7 @@ public class UnixStyleUsageFormatterTest {
 
         jc.getUsageFormatter().usage(sb);
 
-        assertThat(sb.toString().contains("Default")).isFalse();
+        assertThat(sb.toString()).doesNotContain("Default");
     }
 
     @Test
@@ -306,7 +306,7 @@ public class UnixStyleUsageFormatterTest {
 
         StringBuilder sb = new StringBuilder();
         jc.getUsageFormatter().usage(sb);
-        assertThat(sb.toString().contains("[command options]\n\n  Commands:")).isTrue();
+        assertThat(sb.toString()).contains("[command options]\n\n  Commands:");
     }
 
     @Test
@@ -378,8 +378,8 @@ public class UnixStyleUsageFormatterTest {
 
         StringBuilder sb = new StringBuilder();
         jc.getUsageFormatter().usage(sb);
-        assertThat(sb.toString().contains("command a parameters\n\n        Commands:")).isTrue();
-        assertThat(sb.toString().contains("command b\n            Usage:")).isTrue();
+        assertThat(sb.toString()).contains("command a parameters\n\n        Commands:");
+        assertThat(sb.toString()).contains("command b\n            Usage:");
     }
 
     @Test
@@ -395,6 +395,6 @@ public class UnixStyleUsageFormatterTest {
                 .build();
         jc.setUsageFormatter(new UnixStyleUsageFormatter(jc));
         jc.getUsageFormatter().usage(sb);
-        assertThat(sb.toString().contains("default: <empty string>")).isTrue();
+        assertThat(sb.toString()).contains("default: <empty string>");
     }
 }

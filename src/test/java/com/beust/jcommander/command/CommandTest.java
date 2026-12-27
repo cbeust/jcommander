@@ -40,7 +40,7 @@ public class CommandTest {
     jc.parse("add", "-i", "A.java");
 
     assertThat(jc.getParsedCommand()).isEqualTo("add");
-    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.interactive).isTrue();
     assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
@@ -63,7 +63,7 @@ public class CommandTest {
     jc.parse("add", "-i", "A.java");
 
     assertThat(jc.getParsedCommand()).isEqualTo("add");
-    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.interactive).isTrue();
     assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
@@ -95,15 +95,15 @@ public class CommandTest {
         jc.parse("hidden", "-i", "A.java");
 
         assertThat(jc.getParsedCommand()).isEqualTo("hidden");
-        assertThat(hidden.interactive.booleanValue()).isEqualTo(true);
+        assertThat(hidden.interactive).isTrue();
         assertThat(hidden.patterns).isEqualTo(List.of("A.java"));
 
         jc.setProgramName("TestCommander");
         StringBuilder out = new StringBuilder();
         jc.getUsageFormatter().usage(out);
 
-        assertThat(out.toString().contains("add      Add file contents to the index")).isTrue();
-        assertThat(out.toString().contains("hidden      Hidden command to add file contents to the index")).isFalse();
+        assertThat(out.toString()).contains("add      Add file contents to the index");
+        assertThat(out.toString()).doesNotContain("hidden      Hidden command to add file contents to the index");
     }
 
   @Test
@@ -117,7 +117,7 @@ public class CommandTest {
     StringBuilder out = new StringBuilder();
     jc.getUsageFormatter().usage(out);
 
-    assertThat(out.toString().contains("no-annotation")).isTrue();
+    assertThat(out.toString()).contains("no-annotation");
   }
 
   @Test
@@ -132,7 +132,7 @@ public class CommandTest {
     StringBuilder out = new StringBuilder();
     jc.getUsageFormatter().usage(out);
     String firstLine = out.toString().split("\n")[0];
-    assertThat(firstLine.endsWith(" ")).as("Usage should not have trailing spaces").isFalse();
+    assertThat(firstLine).as("Usage should not have trailing spaces").doesNotEndWith(" ");
   }
 
   @Test(expectedExceptions = ParameterException.class)

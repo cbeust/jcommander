@@ -13,15 +13,15 @@ public class CommaParameterSplitterTest {
   @Test
   public void testSplit() {
     // An empty string becomes an empty list.
-    assertThat(List.of()).isEqualTo(SPLITTER.split(""));
+    assertThat(SPLITTER.split("")).isEmpty();
 
     // Whitespace is unaltered.
-    assertThat(List.of("  ")).isEqualTo(SPLITTER.split("  "));
+    assertThat(SPLITTER.split("  ")).isEqualTo(List.of("  "));
 
     // Single value.
-    assertThat(List.of("abc")).isEqualTo(SPLITTER.split("abc"));
+    assertThat(SPLITTER.split("abc")).isEqualTo(List.of("abc"));
 
     // Multiple values.
-    assertThat(List.of("a", "b", "c")).isEqualTo(SPLITTER.split("a,b,c"));
+    assertThat(SPLITTER.split("a,b,c")).isEqualTo(List.of("a", "b", "c"));
   }
 }

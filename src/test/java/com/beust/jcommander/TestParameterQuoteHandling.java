@@ -29,8 +29,6 @@ public class TestParameterQuoteHandling {
         JCommander jc = new JCommander(this);
         jc.parse("--aParameterList=\"X,Y\"");
         assertThat(aParameterList).isNotNull();
-        assertThat(aParameterList.size()).isEqualTo(2);
-        assertThat(aParameterList.getFirst()).isEqualTo("\"X");
-        assertThat(aParameterList.get(1)).isEqualTo("Y\"");
+        assertThat(aParameterList).containsExactly("\"X", "Y\"");
     }
 }

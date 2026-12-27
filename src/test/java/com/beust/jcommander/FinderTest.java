@@ -50,7 +50,7 @@ public class FinderTest {
     JCommander jCommander = JCommander.newBuilder().addObject(testJobRunnerArgs).build();
     jCommander.setCaseSensitiveOptions(false);
     jCommander.parse(testValues);
-    assertThat("2").isEqualTo(testJobRunnerArgs.someParameter2);
+    assertThat(testJobRunnerArgs.someParameter2).isEqualTo("2");
   }
 
   public void abbreviatedOptions() {

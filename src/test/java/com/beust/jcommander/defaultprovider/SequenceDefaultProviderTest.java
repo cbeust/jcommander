@@ -55,7 +55,7 @@ public final class SequenceDefaultProviderTest {
         final var defaultValue = defaultProvider.getDefaultValueFor("test");
 
 		// then
-		assertThat(defaultValue).isEqualTo(null);
+		assertThat(defaultValue).isNull();
 	}
 
     private static final IDefaultProvider always(final String defaultValue) {

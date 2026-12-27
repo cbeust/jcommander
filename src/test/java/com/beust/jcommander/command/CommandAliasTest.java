@@ -45,7 +45,7 @@ public class CommandAliasTest {
 
     assertThat(jc.getParsedCommand()).isEqualTo("add");
     assertThat(jc.getParsedAlias()).isEqualTo("a");
-    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.interactive).isTrue();
     assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
@@ -68,7 +68,7 @@ public class CommandAliasTest {
 
     assertThat(jc.getParsedCommand()).isEqualTo("commit");
     assertThat(jc.getParsedAlias()).isEqualTo(alias);
-    assertThat(commit.amend.booleanValue()).isEqualTo(true);
+    assertThat(commit.amend).isTrue();
     assertThat(commit.author).isEqualTo("jack");
     assertThat(commit.files).isEqualTo(List.of("file1.txt"));
   }
@@ -84,7 +84,7 @@ public class CommandAliasTest {
     jc.parse("a", "-i", "A.java");
 
     assertThat(jc.getParsedCommand()).isEqualTo("add");
-    assertThat(add.interactive.booleanValue()).isEqualTo(true);
+    assertThat(add.interactive).isTrue();
     assertThat(add.patterns).isEqualTo(List.of("A.java"));
   }
 
@@ -101,8 +101,8 @@ public class CommandAliasTest {
     } catch (ParameterException pe) {
       //Make sure the message mentions that "xx" aliases is already
       //defined for "add" command
-      assertThat(pe.getMessage().contains("xx")).isTrue();
-      assertThat(pe.getMessage().contains("add")).isTrue();
+      assertThat(pe).hasMessageContaining("xx");
+      assertThat(pe).hasMessageContaining("add");
     }
   }
 

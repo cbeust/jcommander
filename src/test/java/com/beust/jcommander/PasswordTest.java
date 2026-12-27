@@ -108,7 +108,7 @@ public class PasswordTest {
         Args args = new OptionalPasswordTestingArgs();
         JCommander.newBuilder().addObject(args).build().parse("--port", "7");
         assertThat(args.getPort()).isEqualTo(7);
-        assertThat(args.getPassword()).isEqualTo(null);
+        assertThat(args.getPassword()).isNull();
     }
 
     @Test(expectedExceptions = ParameterException.class)
@@ -157,7 +157,7 @@ public class PasswordTest {
         assertThat(args.firstPassword).isEqualTo("secretvalue1");
         assertThat(args.secondPassword).isEqualTo("secretvalue2");
         assertThat(args.port).isEqualTo(8080);
-        assertThat(commander.getUnknownOptions()).isEqualTo(List.of());
+        assertThat(commander.getUnknownOptions()).isEmpty();
     }
 
     @Test
