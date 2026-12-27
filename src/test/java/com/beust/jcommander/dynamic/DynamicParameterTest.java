@@ -7,6 +7,7 @@ import com.beust.jcommander.internal.Maps;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
+import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Map;
 import java.util.SortedMap;
@@ -57,6 +58,7 @@ public class DynamicParameterTest {
     Assert.assertFalse(usage.toString().contains("Default: {}"));
 
     jc.parse("-tfirst=one", "--attribute", "second=two", "-tfirst=updated");
+    Assert.assertEquals(args.attributes.getClass(), HashMap.class);
     Assert.assertEquals(args.attributes, Map.of("first", "updated", "second", "two"));
   }
 
@@ -85,13 +87,17 @@ public class DynamicParameterTest {
 
   public void initializesConcreteMapsAndPreservesExistingInstances() {
     class Args {
+      @DynamicParameter(names = "-m")
+      private HashMap<String, String> map;
       @DynamicParameter(names = "-t")
       private TreeMap<String, String> tree;
       @DynamicParameter(names = "-h")
       private Hashtable<String, String> table;
     }
     Args args = new Args();
-    new JCommander(args).parse("-tfirst=one", "-hkey=value");
+    new JCommander(args).parse("-mkey=value", "-tfirst=one", "-hkey=value");
+    Assert.assertEquals(args.map.getClass(), HashMap.class);
+    Assert.assertEquals(args.map.get("key"), "value");
     Assert.assertEquals(args.table.get("key"), "value");
     TreeMap<String, String> original = args.tree;
     new JCommander(args).parse("-tsecond=two");
