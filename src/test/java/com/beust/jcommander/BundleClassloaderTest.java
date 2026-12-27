@@ -55,7 +55,7 @@ public class BundleClassloaderTest {
             jc.usage(sb);
 
             final String usage = sb.toString();
-            assertThat(usage.contains("A command description")).isTrue();
+            assertThat(usage).contains("A command description");
         });
     }
 

@@ -50,9 +50,9 @@ public class ParameterizedParserTest {
     testFields(jcommander, EXPECTED_MAP);
 
     jcommander.parse(ARGS);
-    assertThat(EXPECTED_VERSION.equals(commandOptions.version)).as("Version is not " + EXPECTED_VERSION).isTrue();
-    assertThat(EXPECTED_STACK_LEVEL == commandOptions.subCommands.stackLevel).as("Stack level field is not" + EXPECTED_STACK_LEVEL).isTrue();
-    assertThat(EXPECTED_LOG_LEVEL.equals(commandOptions.subCommands.loggingLevel)).as("Log level is not " + EXPECTED_LOG_LEVEL).isTrue();
+    assertThat(commandOptions.version).as("Version").isEqualTo(EXPECTED_VERSION);
+    assertThat(commandOptions.subCommands.stackLevel).as("Stack level").isEqualTo(EXPECTED_STACK_LEVEL);
+    assertThat(commandOptions.subCommands.loggingLevel).as("Log level").isEqualTo(EXPECTED_LOG_LEVEL);
   }
   
   @Test
@@ -66,9 +66,9 @@ public class ParameterizedParserTest {
     testFields(jcommander, EXPECTED_MAP);
 
     jcommander.parse(ARGS);
-    assertThat(EXPECTED_VERSION.equals(commandOptions.version)).as("Version is not " + EXPECTED_VERSION).isTrue();
-    assertThat(EXPECTED_STACK_LEVEL == commandOptions.subCommands.stackLevel).as("Stack level field is not" + EXPECTED_STACK_LEVEL).isTrue();
-    assertThat(EXPECTED_LOG_LEVEL.equals(commandOptions.subCommands.loggingLevel)).as("Log level is not " + EXPECTED_LOG_LEVEL).isTrue();
+    assertThat(commandOptions.version).as("Version").isEqualTo(EXPECTED_VERSION);
+    assertThat(commandOptions.subCommands.stackLevel).as("Stack level").isEqualTo(EXPECTED_STACK_LEVEL);
+    assertThat(commandOptions.subCommands.loggingLevel).as("Log level").isEqualTo(EXPECTED_LOG_LEVEL);
   }
 
   @Test
@@ -79,8 +79,8 @@ public class ParameterizedParserTest {
     jCommander.addObject(builder);
 
     jCommander.parse("--direct-property", "SomeDirectProperty", "--base-property", "SomeBaseProperty");
-    assertThat("SomeDirectProperty").isEqualTo(builder.directProperty);
-    assertThat("SomeBaseProperty").isEqualTo(builder.baseProperty);
+    assertThat(builder.directProperty).isEqualTo("SomeDirectProperty");
+    assertThat(builder.baseProperty).isEqualTo("SomeBaseProperty");
   }
   
   public void testFields(JCommander jcommander, Map<String, Boolean> expectedMap) {
@@ -88,12 +88,12 @@ public class ParameterizedParserTest {
 
     Collection<ParameterDescription> paramDescs = fields.values();
     for (ParameterDescription paramDesc : paramDescs) {
-      assertThat(expectedMap.containsKey(paramDesc.getNames())).as("Parameter not in the expected: " + paramDesc.getNames()).isTrue();
+      assertThat(expectedMap).as("Parameter not in the expected: " + paramDesc.getNames()).containsKey(paramDesc.getNames());
       expectedMap.put(paramDesc.getNames(), Boolean.TRUE);
     }
     
-    assertThat(expectedMap.containsKey(StandardCommandClassExample_01.PARAM_VERSION)).as("Version field not found").isTrue();
-    assertThat(expectedMap.containsKey(StandardCommandClassExample_02.PARAM_STACK_LEVEL)).as("Stack level field not found").isTrue();
-    assertThat(expectedMap.containsKey(StandardCommandClassExample_02.PARAM_LOG_LEVEL)).as("Log level field not found").isTrue();
+    assertThat(expectedMap).as("Version field not found").containsKey(StandardCommandClassExample_01.PARAM_VERSION);
+    assertThat(expectedMap).as("Stack level field not found").containsKey(StandardCommandClassExample_02.PARAM_STACK_LEVEL);
+    assertThat(expectedMap).as("Log level field not found").containsKey(StandardCommandClassExample_02.PARAM_LOG_LEVEL);
   }
 }

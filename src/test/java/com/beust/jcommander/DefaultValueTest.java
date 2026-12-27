@@ -24,7 +24,6 @@ import org.testng.annotations.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
@@ -38,9 +37,8 @@ public class DefaultValueTest {
     MyOptsWithEmptyDefaults opts = new MyOptsWithEmptyDefaults();
     JCommander cmd = new JCommander(opts);
     cmd.parse("-a", "anotherValue");
-    assertThat(opts.list.size()).isEqualTo(1);
-    assertThat(opts.list.getFirst()).isEqualTo("anotherValue");
-    assertThat(opts.set.size()).isEqualTo(0);
+    assertThat(opts.list).containsExactly("anotherValue");
+    assertThat(opts.set).isEmpty();
   }
 
   @Test
@@ -48,10 +46,8 @@ public class DefaultValueTest {
     MyOptsWithDefaultValues opts = new MyOptsWithDefaultValues();
     JCommander cmd = new JCommander(opts);
     cmd.parse("-a", "anotherValue");
-    assertThat(opts.list.size()).isEqualTo(1);
-    assertThat(opts.list.getFirst()).isEqualTo("anotherValue");
-    assertThat(opts.set.size()).isEqualTo(1);
-    assertThat(opts.set.iterator().next()).isEqualTo("defaultValue");
+    assertThat(opts.list).containsExactly("anotherValue");
+    assertThat(opts.set).containsExactly("defaultValue");
   }
 
   @Test
@@ -70,13 +66,8 @@ public class DefaultValueTest {
     JCommander cmd = new JCommander(opts);
     cmd.parse("-a", "anotherValue", "-a", "anotherValue2",
               "-b", "anotherValue3", "-b", "anotherValue4");
-    assertThat(opts.list.size()).isEqualTo(2);
-    assertThat(opts.list.getFirst()).isEqualTo("anotherValue");
-    assertThat(opts.list.get(1)).isEqualTo("anotherValue2");
-    assertThat(opts.set.size()).isEqualTo(2);
-    Iterator<String> arg2it = opts.set.iterator();
-    assertThat(arg2it.next()).isEqualTo("anotherValue3");
-    assertThat(arg2it.next()).isEqualTo("anotherValue4");
+    assertThat(opts.list).containsExactly("anotherValue", "anotherValue2");
+    assertThat(opts.set).containsExactly("anotherValue3", "anotherValue4");
   }
 
   public static class MyOpts {

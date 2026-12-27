@@ -105,8 +105,8 @@ public class TypeHierarchyTest {
         // test values through entire hierarchy
         assertThat(child.isValidate()).isTrue();
         assertThat(child.isAvailable()).isTrue();
-        assertThat(14).isEqualTo(child.getCount());
-        assertThat(22).isEqualTo(child.getCountAgain());
-        assertThat("child-one").isEqualTo(child.getName());
+        assertThat(child.getCount()).isEqualTo(14);
+        assertThat(child.getCountAgain()).isEqualTo(22);
+        assertThat(child.getName()).isEqualTo("child-one");
     }
 }

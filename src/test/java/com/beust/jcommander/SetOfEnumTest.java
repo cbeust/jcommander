@@ -29,7 +29,7 @@ public class SetOfEnumTest {
                 .addObject(args)
                 .build()
                 .parse("--season", "SPRING,AUTUMN");
-        assertThat(EnumSet.of(Season.SPRING, Season.AUTUMN)).isEqualTo(args.seasons);
+        assertThat(args.seasons).isEqualTo(EnumSet.of(Season.SPRING, Season.AUTUMN));
     }
 
     public static void main(String[] args) {

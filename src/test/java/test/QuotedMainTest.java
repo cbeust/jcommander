@@ -20,8 +20,7 @@ public class QuotedMainTest {
   public void testMain() {
     JCommander jc = new JCommander(this);
     jc.parse(quoted);
-    assertThat(args.size()).isEqualTo(1);
-    assertThat(args.getFirst()).isEqualTo(" ");
+    assertThat(args).containsExactly(" ");
   }
   
   public static void main(String[] args) {

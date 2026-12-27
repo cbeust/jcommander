@@ -36,18 +36,18 @@ public class EnumConverterTest {
     
     @Test
     public void testMatch() {
-        assertThat(Season.AUTUMN).isEqualTo(SEASON_ENUM_CONVERTER.convert("AUTUMN"));
+        assertThat(SEASON_ENUM_CONVERTER.convert("AUTUMN")).isEqualTo(Season.AUTUMN);
     }
     
     @Test
     public void testMatchLowerCase() {
-        assertThat(Season.AUTUMN).isEqualTo(SEASON_ENUM_CONVERTER.convert("autumn"));
+        assertThat(SEASON_ENUM_CONVERTER.convert("autumn")).isEqualTo(Season.AUTUMN);
     }
     
     @Test
     public void testMatchWithToString() {
-        assertThat(Resolution.R_4K).isEqualTo(RESOLUTION_ENUM_CONVERTER.convert("4k"));
-        assertThat(Resolution.R_1080P).isEqualTo(RESOLUTION_ENUM_CONVERTER.convert("1080P"));
+        assertThat(RESOLUTION_ENUM_CONVERTER.convert("4k")).isEqualTo(Resolution.R_4K);
+        assertThat(RESOLUTION_ENUM_CONVERTER.convert("1080P")).isEqualTo(Resolution.R_1080P);
     }
     
     @Test

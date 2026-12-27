@@ -6,6 +6,7 @@ import org.testng.annotations.Test;
 import java.util.ArrayList;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.util.List;
 import java.util.Set;
 
@@ -39,11 +40,8 @@ public class MethodSetterTest {
     String[] argv = { "-pairs", "pair0", "pair1", "rest" };
     JCommander.newBuilder().addObject(args).build().parse(argv);
 
-    assertThat(args.pairs.size()).isEqualTo(2);
-    assertThat(args.pairs.getFirst()).isEqualTo("pair0");
-    assertThat(args.pairs.get(1)).isEqualTo("pair1");
-    assertThat(args.rest.size()).isEqualTo(1);
-    assertThat(args.rest.getFirst()).isEqualTo("rest");
+    assertThat(args.pairs).containsExactly("pair0", "pair1");
+    assertThat(args.rest).containsExactly("rest");
   }
 
   @DataProvider
@@ -106,14 +104,9 @@ public class MethodSetterTest {
         throw new ParameterException("Illegal host");
       }
     }
-    boolean passed = false;
-    try {
-      JCommander.newBuilder().addObject(new Arg()).build().parse("--host", "host");
-    } catch (ParameterException ex) {
-      assertThat(ex.getCause()).isEqualTo(null);
-      passed = true;
-    }
-    assertThat(passed).as("Should have thrown an exception").isTrue();
+    assertThatThrownBy(() -> JCommander.newBuilder().addObject(new Arg()).build().parse("--host", "host"))
+        .isInstanceOf(ParameterException.class)
+        .hasNoCause();
   }
 
   @Test(expectedExceptions = ParameterException.class)
@@ -127,8 +120,8 @@ public class MethodSetterTest {
     try {
       JCommander.newBuilder().addObject(new Arg()).build().parse("--host", "host");
     } catch (ParameterException ex) {
-      assertThat(ex.getCause().getClass()).isEqualTo(IllegalArgumentException.class);
-      assertThat(ex.getCause().getMessage()).isEqualTo("Illegal host");
+      assertThat(ex.getCause()).isExactlyInstanceOf(IllegalArgumentException.class);
+      assertThat(ex.getCause()).hasMessage("Illegal host");
       throw ex;
     }
   }

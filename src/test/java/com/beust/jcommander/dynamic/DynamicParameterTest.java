@@ -84,8 +84,8 @@ public class DynamicParameterTest {
     new JCommander(args).parse("-sz=last", "-sa=first", "-ckey=value", "-nkey=value");
     assertThat(args.sorted.firstKey()).isEqualTo("a");
     assertThat(args.sorted.lastKey()).isEqualTo("z");
-    assertThat(args.concurrent.get("key")).isEqualTo("value");
-    assertThat(args.navigable.get("key")).isEqualTo("value");
+    assertThat(args.concurrent).containsEntry("key", "value");
+    assertThat(args.navigable).containsEntry("key", "value");
   }
 
   public void initializesConcreteMapsAndPreservesExistingInstances() {
@@ -100,8 +100,8 @@ public class DynamicParameterTest {
     Args args = new Args();
     new JCommander(args).parse("-mkey=value", "-tfirst=one", "-hkey=value");
     assertThat(args.map).isExactlyInstanceOf(HashMap.class);
-    assertThat(args.map.get("key")).isEqualTo("value");
-    assertThat(args.table.get("key")).isEqualTo("value");
+    assertThat(args.map).containsEntry("key", "value");
+    assertThat(args.table).containsEntry("key", "value");
     TreeMap<String, String> original = args.tree;
     new JCommander(args).parse("-tsecond=two");
     assertThat(args.tree).isSameAs(original);
@@ -149,6 +149,6 @@ public class DynamicParameterTest {
     ShadowingParameter shadowingParameter = new ShadowingParameter();
     new JCommander(shadowingParameter).parse("-abc", "abc", "-ab", "a=b");
     assertThat(shadowingParameter.abc).isEqualTo("abc");
-    assertThat(shadowingParameter.ab.get("a")).isEqualTo("b");
+    assertThat(shadowingParameter.ab).containsEntry("a", "b");
   }
 }

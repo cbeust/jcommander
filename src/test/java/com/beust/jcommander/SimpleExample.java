@@ -38,13 +38,13 @@ public class SimpleExample {
     @Test
     public void testLongArgs() {
         Main.main("--length", "512", "--pattern", "2");
-        assertThat("512 2").isEqualTo(out.toString());
+        assertThat(out.toString()).isEqualTo("512 2");
     }
 
     @Test
     public void testShortArgs() {
         Main.main("-l", "256", "-p", "171");
-        assertThat("256 171").isEqualTo(out.toString());
+        assertThat(out.toString()).isEqualTo("256 171");
     }
 
 }

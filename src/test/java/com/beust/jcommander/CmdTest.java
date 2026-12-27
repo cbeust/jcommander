@@ -101,7 +101,7 @@ public class CmdTest {
         j.addCommand("wonderful", p2);
         j.setAllowAbbreviatedOptions(true);
         j.parse("wond", "--he", "47");
-        assertThat("wonderful").isEqualTo(j.getParsedCommand());
-        assertThat(47).isEqualTo(p2.test);
+        assertThat(j.getParsedCommand()).isEqualTo("wonderful");
+        assertThat(p2.test).isEqualTo(47);
     }
 }
