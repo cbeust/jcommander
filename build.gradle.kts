@@ -61,6 +61,7 @@ tasks {
         manifest {
             attributes(
                 mapOf(
+                    "Automatic-Module-Name" to "com.beust.jcommander",
                     "Bundle-Description" to "A Java library to parse command line options",
                     "Bundle-License" to "http://www.apache.org/licenses/LICENSE-2.0.txt",
                     "Bundle-Name" to "com.beust.jcommander",
