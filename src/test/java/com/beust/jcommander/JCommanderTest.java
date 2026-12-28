@@ -1367,8 +1367,8 @@ public class JCommanderTest {
 
         Parameters args = new Parameters();
         JCommander.newBuilder().addObject(args).build().parse("-Da=1", "java", "--", "-Db=2", "Main");
-        Assert.assertEquals(args.properties, Map.of("a", "1"));
-        Assert.assertEquals(args.mainParameters, List.of("java", "-Db=2", "Main"));
+        assertThat(args.properties).containsOnly(entry("a", "1"));
+        assertThat(args.mainParameters).containsExactly("java", "-Db=2", "Main");
     }
 
     @Test
@@ -1383,8 +1383,8 @@ public class JCommanderTest {
 
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("--name=a", "--", "--name=b");
-        Assert.assertEquals(args.name, "a");
-        Assert.assertEquals(args.mainParameters, List.of("--name=b"));
+        assertThat(args.name).isEqualTo("a");
+        assertThat(args.mainParameters).containsExactly("--name=b");
     }
 
     @Test
@@ -1401,8 +1401,8 @@ public class JCommanderTest {
 
         Args args = new Args();
         JCommander.newBuilder().addObject(args).build().parse("--name", "--", "value", "--other=3");
-        Assert.assertEquals(args.name, "value");
-        Assert.assertEquals(args.other, 3);
+        assertThat(args.name).isEqualTo("value");
+        assertThat(args.other).isEqualTo(3);
     }
 
     @Test
@@ -1417,9 +1417,9 @@ public class JCommanderTest {
         Run root = new Run();
         Run run = new Run();
         JCommander.newBuilder().addObject(root).addCommand("run", run).build().parse("run", "-Da=1", "--", "-Db=2");
-        Assert.assertTrue(root.properties.isEmpty());
-        Assert.assertEquals(run.properties, Map.of("a", "1"));
-        Assert.assertEquals(run.mainParameters, List.of("-Db=2"));
+        assertThat(root.properties).isEmpty();
+        assertThat(run.properties).containsOnly(entry("a", "1"));
+        assertThat(run.mainParameters).containsExactly("-Db=2");
     }
 
     @Test
@@ -1436,8 +1436,8 @@ public class JCommanderTest {
             Files.write(file, List.of("-Db=2"));
             Parameters args = new Parameters();
             JCommander.newBuilder().addObject(args).build().parse("-Da=1", "--", "@" + file);
-            Assert.assertEquals(args.properties, Map.of("a", "1"));
-            Assert.assertEquals(args.mainParameters, List.of("-Db=2"));
+            assertThat(args.properties).containsOnly(entry("a", "1"));
+            assertThat(args.mainParameters).containsExactly("-Db=2");
         } finally {
             Files.delete(file);
         }
@@ -1460,9 +1460,9 @@ public class JCommanderTest {
             Files.write(file, List.of("--name=a", "-Da=1", "--", "--name=b"));
             Args args = new Args();
             JCommander.newBuilder().addObject(args).build().parse("@" + file, "-Db=2");
-            Assert.assertEquals(args.name, "a");
-            Assert.assertEquals(args.properties, Map.of("a", "1"));
-            Assert.assertEquals(args.mainParameters, List.of("--name=b", "-Db=2"));
+            assertThat(args.name).isEqualTo("a");
+            assertThat(args.properties).containsOnly(entry("a", "1"));
+            assertThat(args.mainParameters).containsExactly("--name=b", "-Db=2");
         } finally {
             Files.delete(file);
         }
