@@ -36,7 +36,10 @@ import org.testng.annotations.Test;
 
 import java.io.*;
 import java.math.BigDecimal;
+import java.net.InetAddress;
+import java.nio.ByteOrder;
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.text.ParseException;
@@ -1874,6 +1877,45 @@ public class JCommanderTest {
 
         ZonedDateTime zonedDateTime = ZonedDateTime.of(localDate, localTime, ZoneOffset.UTC);
         assertThat(params.zonedDateTime).as("ZonedDateTime parsed incorrectly").isEqualTo(zonedDateTime);
+    }
+
+    @Test
+    public void documentedTypesHaveDefaultConverters() {
+        class Args {
+            @Parameter(names = "--secret")
+            private char[] secret;
+
+            @Parameter(names = "--password", password = true)
+            private char[] password;
+
+            @Parameter(names = "--bind")
+            private InetAddress bind;
+
+            @Parameter(names = "--hosts")
+            private List<InetAddress> hosts;
+
+            @Parameter(names = "--byte-order")
+            private ByteOrder byteOrder;
+
+            @Parameter(names = "--encoding")
+            private Charset encoding;
+        }
+
+        Args args = new Args();
+        JCommander.newBuilder().addObject(args).build().parse(
+                "--secret", "abc",
+                "--password", "def",
+                "--bind", "127.0.0.1",
+                "--hosts", "127.0.0.1,127.0.0.2",
+                "--byte-order", "LITTLE_ENDIAN",
+                "--encoding", "UTF-8");
+
+        assertThat(args.secret).containsExactly('a', 'b', 'c');
+        assertThat(args.password).containsExactly('d', 'e', 'f');
+        assertThat(args.bind.getHostAddress()).isEqualTo("127.0.0.1");
+        assertThat(args.hosts).extracting(InetAddress::getHostAddress).containsExactly("127.0.0.1", "127.0.0.2");
+        assertThat(args.byteOrder).isEqualTo(ByteOrder.LITTLE_ENDIAN);
+        assertThat(args.encoding).isEqualTo(StandardCharsets.UTF_8);
     }
 
     @Test

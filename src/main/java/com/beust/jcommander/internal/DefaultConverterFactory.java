@@ -22,11 +22,15 @@ import com.beust.jcommander.IStringConverter;
 import com.beust.jcommander.IStringConverterFactory;
 import com.beust.jcommander.converters.BigDecimalConverter;
 import com.beust.jcommander.converters.BooleanConverter;
+import com.beust.jcommander.converters.ByteOrderConverter;
+import com.beust.jcommander.converters.CharArrayConverter;
+import com.beust.jcommander.converters.CharsetConverter;
 import com.beust.jcommander.converters.DoubleConverter;
 import com.beust.jcommander.converters.DurationConverter;
 import com.beust.jcommander.converters.FileConverter;
 import com.beust.jcommander.converters.FloatConverter;
 import com.beust.jcommander.converters.ISO8601DateConverter;
+import com.beust.jcommander.converters.InetAddressConverter;
 import com.beust.jcommander.converters.InstantConverter;
 import com.beust.jcommander.converters.IntegerConverter;
 import com.beust.jcommander.converters.LocalDateConverter;
@@ -55,8 +59,11 @@ import java.time.OffsetTime;
 import java.time.Period;
 import java.time.ZonedDateTime;
 import java.util.Date;
+import java.net.InetAddress;
 import java.net.URI;
 import java.net.URL;
+import java.nio.ByteOrder;
+import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.util.Map;
 
@@ -84,6 +91,10 @@ public class DefaultConverterFactory implements IStringConverterFactory {
     classConverters.put(Date.class, ISO8601DateConverter.class);
     classConverters.put(URI.class, URIConverter.class);
     classConverters.put(URL.class, URLConverter.class);
+    classConverters.put(char[].class, CharArrayConverter.class);
+    classConverters.put(InetAddress.class, InetAddressConverter.class);
+    classConverters.put(ByteOrder.class, ByteOrderConverter.class);
+    classConverters.put(Charset.class, CharsetConverter.class);
 
     classConverters.put(Duration.class, DurationConverter.class);
     classConverters.put(Instant.class, InstantConverter.class);
