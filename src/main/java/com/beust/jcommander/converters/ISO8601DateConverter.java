@@ -34,6 +34,10 @@ public class ISO8601DateConverter extends BaseConverter<Date> {
 
   private static final SimpleDateFormat DATE_FORMAT = new SimpleDateFormat("yyyy-MM-dd");
 
+  static {
+    DATE_FORMAT.setLenient(false);
+  }
+
   public ISO8601DateConverter(String optionName) {
     super(optionName);
   }
