@@ -1730,6 +1730,9 @@ $ java Main --outputDirectory /tmp</code></pre>
 <li>
 <p><code>JCommander#setAllowAbbreviatedOptions(boolean)</code>: specify whether users can pass abbreviated options. If you call this method with <code>true</code> then users can pass <code>"-par"</code> to specify an option called <code>-param</code>. JCommander will throw a <code>ParameterException</code> if the abbreviated name is ambiguous.</p>
 </li>
+<li>
+<p><code>JCommander#setStrictOptions(boolean)</code>: specify whether an unknown option is rejected when there is a main parameter. By default, a mistyped option such as <code>-goups</code> is added to the main parameter. If you call this method with <code>true</code> then JCommander throws a <code>ParameterException</code> for an unknown option that starts with <code>-</code>. To pass a main parameter that starts with <code>-</code>, put it after <code>--</code>, for example <code>-groups fast -- -file.xml</code>.</p>
+</li>
 </ul>
 </div>
 </div>

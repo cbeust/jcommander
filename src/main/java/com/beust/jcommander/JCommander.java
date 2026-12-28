@@ -206,6 +206,7 @@ public class JCommander {
         private int verbose = 0;
         private boolean caseSensitiveOptions = true;
         private boolean allowAbbreviatedOptions = false;
+        private boolean strictOptions = false;
         /**
          * The factories used to look up string converters.
          */
@@ -820,6 +821,9 @@ public class JCommander {
                     i = 0;
                     continue;
                 }
+                else if (options.strictOptions && !isDashDash && jc == null && a.length() > 1 && a.startsWith("-")) {
+                    throw new ParameterException("Unknown option: " + arg);
+                }
                 else if (commands.isEmpty()) {
                     //
                     // Regular (non-command) parsing
@@ -1293,6 +1297,16 @@ public class JCommander {
             return this;
         }
 
+        /**
+         * Rejects an unknown option that starts with {@code -}, instead of taking it for a main parameter.
+         *
+         * @see JCommander#setStrictOptions(boolean)
+         */
+        public Builder strictOptions(boolean b) {
+            jCommander.setStrictOptions(b);
+            return this;
+        }
+
         public Builder allowParameterOverwriting(boolean b) {
             jCommander.setAllowParameterOverwriting(b);
             return this;
@@ -1715,6 +1729,17 @@ public class JCommander {
 
     public List<String> getUnknownOptions() {
         return unknownArgs;
+    }
+
+    /**
+     * Rejects an unknown option that starts with {@code -}, instead of taking it for a main parameter. The default is
+     * false.
+     *
+     * <p>The values of the options, the arguments after {@code --} and a single {@code -} are not concerned. This has no
+     * effect if unknown options are accepted, see {@link #setAcceptUnknownOptions(boolean)}.
+     */
+    public void setStrictOptions(boolean b) {
+        options.strictOptions = b;
     }
 
     public void setAllowParameterOverwriting(boolean b) {
