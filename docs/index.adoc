@@ -816,6 +816,7 @@ You can configure how options are looked up in a few different ways:
 
 - `JCommander#setCaseSensitiveOptions(boolean)`: specify whether options are case sensitive. If you call this method with `false`, then `"-param"` and `"-PARAM"` are considered equal.
 - `JCommander#setAllowAbbreviatedOptions(boolean)`: specify whether users can pass abbreviated options. If you call this method with `true` then users can pass `"-par"` to specify an option called `-param`. JCommander will throw a `ParameterException` if the abbreviated name is ambiguous.
+- `JCommander#setStrictOptions(boolean)`: specify whether an unknown option is rejected when there is a main parameter. By default, a mistyped option such as `-goups` is added to the main parameter. If you call this method with `true` then JCommander throws a `ParameterException` for an unknown option that starts with `-`. To pass a main parameter that starts with `-`, put it after `--`, for example `+-groups fast -- -file.xml+`.
 
 == Required and optional parameters
 
