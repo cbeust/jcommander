@@ -2,7 +2,10 @@ package com.beust.jcommander.dynamic;
 
 import com.beust.jcommander.DynamicParameter;
 import com.beust.jcommander.JCommander;
+import com.beust.jcommander.Parameter;
+import com.beust.jcommander.ParameterDescription;
 import com.beust.jcommander.ParameterException;
+import com.beust.jcommander.StringKey;
 import com.beust.jcommander.internal.Maps;
 import org.testng.annotations.Test;
 
@@ -36,6 +39,26 @@ public class DynamicParameterTest {
     DSimple ds = new DSimple();
     new JCommander(ds).parse(parameters);
     assertThat(ds.params).isEqualTo(Maps.newHashMap("a", "b", "c", "d"));
+  }
+
+  public void descriptionsExposePublicKeysForOptionsAndDynamicParameters() {
+    class Args {
+      @Parameter(names = {"-n", "--name"})
+      String name;
+
+      @DynamicParameter(names = "-D")
+      Map<String, String> properties = new HashMap<>();
+    }
+
+    JCommander jc = new JCommander(new Args());
+    jc.parse("-n", "example", "-Dkey=value");
+
+    Map<StringKey, ParameterDescription> descriptions = jc.getDescriptions();
+    assertThat(descriptions.keySet()).extracting(StringKey::getName)
+        .containsExactlyInAnyOrder("-n", "--name", "-D");
+    assertThat(descriptions.get(new StringKey("--name")))
+        .isSameAs(descriptions.get(new StringKey("-n")));
+    assertThat(descriptions.get(new StringKey("-D")).isDynamicParameter()).isTrue();
   }
 
   public void simpleWithSpaces() {

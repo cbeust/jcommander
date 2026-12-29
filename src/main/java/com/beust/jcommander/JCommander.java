@@ -53,7 +53,7 @@ public class JCommander {
     /**
      * A map to look up parameter description per option name.
      */
-    private Map<IKey, ParameterDescription> descriptions;
+    private Map<StringKey, ParameterDescription> descriptions;
 
     /**
      * The objects that contain fields annotated with @Parameter.
@@ -547,7 +547,7 @@ public class JCommander {
 
         String arg = options.caseSensitiveOptions ? passedArg : Strings.toLowerCase(passedArg);
 
-        for (IKey key : descriptions.keySet()) {
+        for (StringKey key : descriptions.keySet()) {
             if (matchArg(arg, key)) return true;
         }
         for (IKey key : commands.keySet()) {
@@ -561,7 +561,7 @@ public class JCommander {
     }
 
     private ParameterDescription getPrefixDescriptionFor(String arg) {
-        for (Map.Entry<IKey, ParameterDescription> es : descriptions.entrySet()) {
+        for (Map.Entry<StringKey, ParameterDescription> es : descriptions.entrySet()) {
             if (Strings.startsWith(arg, es.getKey().getName(), options.caseSensitiveOptions)) return es.getValue();
         }
 
@@ -1186,7 +1186,7 @@ public class JCommander {
         return options;
     }
 
-    public Map<IKey, ParameterDescription> getDescriptions() {
+    public Map<StringKey, ParameterDescription> getDescriptions() {
         return descriptions;
     }
 
