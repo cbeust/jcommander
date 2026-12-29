@@ -1571,7 +1571,8 @@ Assert.assertEquals(s.slave, "slave");</code></pre>
 <h2 id="_syntax">9. @ syntax</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>JCommander supports the @ syntax, which allows you to put all your options into a file and pass this file as parameter:</p>
+<p>JCommander expands each <code>@file</code> in place, so you can mix several files with command-line arguments.
+For example, suppose <code>/tmp/parameters</code> contains the following lines.</p>
 </div>
 <div id="app-listing" class="listingblock">
 <div class="title">/tmp/parameters</div>
@@ -1582,10 +1583,27 @@ file2
 file3</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>If <code>/tmp/more</code> contains <code>file4</code>, these two commands are equivalent.</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="prettyprint highlight"><code data-lang="bash">$ java Main @/tmp/parameters</code></pre>
+<pre class="prettyprint highlight"><code data-lang="bash">$ java Main before @/tmp/parameters @/tmp/more after
+$ java Main before -verbose file1 file2 file3 file4 after</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>A file can include another file by putting a reference such as <code>@/tmp/more</code> on its own line.
+Avoid circular references.</p>
+</div>
+<div class="paragraph">
+<p>JCommander trims each line and skips blank lines and lines starting with <code>#</code>.
+It splits each remaining line at the first whitespace character, so <code>-name Ada Lovelace</code> supplies two arguments, <code>-name</code> and <code>Ada Lovelace</code>.</p>
+</div>
+<div class="paragraph">
+<p>The usual rules for repeated options apply.
+For example, if a file sets a single-valued string option <code>-name</code>, specifying it again on the command line raises a <code>ParameterException</code> by default.
+To let the later value override the earlier one, call <code>allowParameterOverwriting(true)</code> on the builder, unless the option has <code>forceNonOverwritable = true</code>.</p>
 </div>
 </div>
 </div>
