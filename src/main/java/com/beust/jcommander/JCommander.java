@@ -1313,6 +1313,16 @@ public class JCommander {
             return this;
         }
 
+        /**
+         * Registers commands in iteration order using the names declared in {@link Parameters}.
+         */
+        public Builder addCommands(Iterable<?> commands) {
+            for (Object command : commands) {
+                addCommand(command);
+            }
+            return this;
+        }
+
         public Builder addCommand(String name, Object command, String... aliases) {
             jCommander.addCommand(name, command, aliases);
             return this;
