@@ -1071,6 +1071,14 @@ File file;</code></pre>
 </div>
 </div>
 <div class="paragraph">
+<p>If you declare <code>FileConverter</code> inside your argument class, make it <code>static</code>.
+A non-static inner class needs an instance of the enclosing class, which JCommander cannot supply.</p>
+</div>
+<div class="paragraph">
+<p>JCommander looks for a constructor that takes a single <code>String</code> and passes it the option name (here, <code>-file</code>).
+If there is no such constructor, JCommander looks for a no-argument constructor.</p>
+</div>
+<div class="paragraph">
 <p>JCommander ships with a few common converters (for more info please see the implementations of <code>IStringConverter</code>).</p>
 </div>
 <div class="sect4">
