@@ -21,7 +21,7 @@ public class ISO8601DateConverterTest {
   }
 
   @Test(dataProvider = "invalidDates")
-  public void invalidDates_ShouldThrowException(String value) {
+  public void invalidDateShouldThrowException(String value) {
     JCommander commander = JCommander.newBuilder().addObject(new Args()).build();
     assertThatThrownBy(() -> commander.parse("--end", value))
         .isInstanceOf(ParameterException.class)
@@ -40,7 +40,7 @@ public class ISO8601DateConverterTest {
   }
 
   @Test(dataProvider = "validDates")
-  public void validDates_ShouldConvert(String value, LocalDate expected) {
+  public void validDateShouldConvert(String value, LocalDate expected) {
     Args args = new Args();
     JCommander.newBuilder().addObject(args).build().parse("--end", value);
     assertThat(args.end).isEqualTo(Date.from(expected.atStartOfDay(ZoneId.systemDefault()).toInstant()));
