@@ -22,6 +22,7 @@ import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.fail;
 import org.testng.annotations.Test;
 
@@ -35,6 +36,36 @@ import java.util.regex.Pattern;
  * @author rodionmoiseev
  */
 public class CommandAliasTest {
+  @Test
+  public void commandWithoutAliasesHasAnEmptyAliasList() {
+    JCommander jc = new JCommander();
+    jc.addCommand("deploy", new Object());
+    JCommander.ProgramName name = jc.getRawCommands().keySet().iterator().next();
+
+    assertThat(name.getAliases()).isEmpty();
+    assertThat(name.getDisplayName()).isEqualTo("deploy");
+  }
+
+  @Test
+  public void aliasesPreserveOrderAndEmbeddedCommas() {
+    JCommander separate = new JCommander();
+    separate.addCommand("deploy", new Object(), "ship", "d");
+    JCommander combined = new JCommander();
+    combined.addCommand("deploy", new Object(), "ship,d");
+
+    JCommander.ProgramName first = separate.getRawCommands().keySet().iterator().next();
+    JCommander.ProgramName second = combined.getRawCommands().keySet().iterator().next();
+
+    assertThat(first.getDisplayName()).isEqualTo("deploy(ship,d)");
+    assertThat(second.getDisplayName()).isEqualTo(first.getDisplayName());
+    assertThat(first.getAliases()).containsExactly("ship", "d");
+    assertThat(second.getAliases()).containsExactly("ship,d");
+    assertThat(separate.findCommandByAlias("d")).isNotNull();
+    assertThat(combined.findCommandByAlias("d")).isNull();
+    assertThatThrownBy(() -> first.getAliases().set(0, "other"))
+        .isInstanceOf(UnsupportedOperationException.class);
+  }
+
   @Test
   public void oneCommandWithSingleAlias() {
     CommandMain cm = new CommandMain();
