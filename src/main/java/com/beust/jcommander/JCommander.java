@@ -1650,6 +1650,15 @@ public class JCommander {
             return name;
         }
 
+        /**
+         * Returns the aliases in registration order.
+         *
+         * @return an unmodifiable list, empty if no aliases were supplied
+         */
+        public List<String> getAliases() {
+            return List.copyOf(aliases);
+        }
+
         public String getDisplayName() {
             StringBuilder sb = new StringBuilder();
             sb.append(name);
