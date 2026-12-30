@@ -103,4 +103,111 @@ public final class EnvironmentVariableDefaultProviderTest {
         assertThat(dashInMiddle.getDefaultValueFor("+flag")).isEqualTo("true");
     }
 
+    @Test
+    public void shouldIgnoreOptionsInsideQuotedValues() {
+        IDefaultProvider singleQuoted = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--message 'hello --verbose world'");
+
+        assertThat(singleQuoted.getDefaultValueFor("--message")).isEqualTo("hello --verbose world");
+        assertThat(singleQuoted.getDefaultValueFor("--verbose")).isNull();
+
+        IDefaultProvider doubleQuoted = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--mode normal --text \"say --mode hidden\"");
+
+        assertThat(doubleQuoted.getDefaultValueFor("--mode")).isEqualTo("normal");
+        assertThat(doubleQuoted.getDefaultValueFor("--text")).isEqualTo("say --mode hidden");
+    }
+
+    @Test
+    public void shouldMatchLastActualOptionOccurrenceOutsideQuotes() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--mode normal --text \"say --mode hidden\" --mode last");
+
+        assertThat(provider.getDefaultValueFor("--mode")).isEqualTo("last");
+    }
+
+    @Test
+    public void shouldTreatQuotedOptionNameAsValue() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--label '--verbose' --flag");
+
+        assertThat(provider.getDefaultValueFor("--label")).isEqualTo("--verbose");
+        assertThat(provider.getDefaultValueFor("--verbose")).isNull();
+        assertThat(provider.getDefaultValueFor("--flag")).isEqualTo("true");
+    }
+
+    @Test
+    public void shouldPreserveQuotedEmptyValues() {
+        IDefaultProvider singleQuoted = new EnvironmentVariableDefaultProvider(null, "-",
+                name -> "--empty '' --next value");
+
+        assertThat(singleQuoted.getDefaultValueFor("--empty")).isEqualTo("");
+        assertThat(singleQuoted.getDefaultValueFor("--next")).isEqualTo("value");
+
+        IDefaultProvider doubleQuoted = new EnvironmentVariableDefaultProvider(null, "-",
+                name -> "--empty \"\"");
+
+        assertThat(doubleQuoted.getDefaultValueFor("--empty")).isEqualTo("");
+    }
+
+    @Test
+    public void shouldHandleMultipleAdjacentFlags() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--foo --bar /baz");
+
+        assertThat(provider.getDefaultValueFor("--foo")).isEqualTo("true");
+        assertThat(provider.getDefaultValueFor("--bar")).isEqualTo("true");
+        assertThat(provider.getDefaultValueFor("/baz")).isEqualTo("true");
+    }
+
+    @Test
+    public void shouldKeepCustomPrefixInsideQuotedValue() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "+-",
+                name -> "--value '+flag' +flag");
+
+        assertThat(provider.getDefaultValueFor("--value")).isEqualTo("+flag");
+        assertThat(provider.getDefaultValueFor("+flag")).isEqualTo("true");
+    }
+
+    @Test
+    public void shouldPreserveLegacyBehaviorForAdjacentSuffixAfterClosingQuote() {
+        IDefaultProvider suffixAfterQuote = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--a 'x y'z --b next");
+
+        assertThat(suffixAfterQuote.getDefaultValueFor("--a")).isEqualTo("x y");
+        assertThat(suffixAfterQuote.getDefaultValueFor("--b")).isEqualTo("next");
+
+        IDefaultProvider optionAttachedToQuote = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--a 'hello'--b next");
+
+        assertThat(optionAttachedToQuote.getDefaultValueFor("--a")).isEqualTo("hello");
+        assertThat(optionAttachedToQuote.getDefaultValueFor("--b")).isNull();
+    }
+
+    @Test
+    public void shouldPreserveLegacyBehaviorForUnclosedQuote() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--a 'x y --b next");
+
+        assertThat(provider.getDefaultValueFor("--a")).isEqualTo("x");
+        assertThat(provider.getDefaultValueFor("--b")).isEqualTo("next");
+    }
+
+    @Test
+    public void shouldTreatQuotedEmptyValueBeforeNextOptionAsEmpty() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-",
+                name -> "--a '' --b next");
+
+        assertThat(provider.getDefaultValueFor("--a")).isEqualTo("");
+        assertThat(provider.getDefaultValueFor("--b")).isEqualTo("next");
+    }
+
+    @Test
+    public void shouldReturnUnquotedValueWhenOptionPrefixesIsEmpty() {
+        IDefaultProvider emptyPrefixes = new EnvironmentVariableDefaultProvider(null, "",
+                name -> "--a value");
+
+        assertThat(emptyPrefixes.getDefaultValueFor("--a")).isEqualTo("value");
+    }
+
 }
