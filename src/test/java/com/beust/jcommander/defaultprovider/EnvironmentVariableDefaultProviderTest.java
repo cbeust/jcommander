@@ -103,4 +103,13 @@ public final class EnvironmentVariableDefaultProviderTest {
         assertThat(dashInMiddle.getDefaultValueFor("+flag")).isEqualTo("true");
     }
 
+    @Test
+    public void shouldAcceptNegativeNumberAsValue() {
+        IDefaultProvider provider = new EnvironmentVariableDefaultProvider(null, "-/",
+                name -> "--count -5 --ratio -.5 --flag");
+
+        assertThat(provider.getDefaultValueFor("--count")).isEqualTo("-5");
+        assertThat(provider.getDefaultValueFor("--ratio")).isEqualTo("-.5");
+        assertThat(provider.getDefaultValueFor("--flag")).isEqualTo("true");
+    }
 }
