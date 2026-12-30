@@ -20,7 +20,7 @@ package com.beust.jcommander.converters;
 
 import com.beust.jcommander.ParameterException;
 
-import java.text.ParseException;
+import java.text.ParsePosition;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
@@ -43,10 +43,11 @@ public class ISO8601DateConverter extends BaseConverter<Date> {
   }
 
   public Date convert(String value) {
-    try {
-      return DATE_FORMAT.parse(value);
-    } catch (ParseException pe) {
+    ParsePosition position = new ParsePosition(0);
+    Date date = DATE_FORMAT.parse(value, position);
+    if (date == null || position.getIndex() != value.length()) {
       throw new ParameterException(getErrorString(value, "an ISO-8601 formatted date (%s)".formatted(DATE_FORMAT.toPattern())));
     }
+    return date;
   }
 }
