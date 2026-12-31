@@ -710,7 +710,7 @@ $ java Main file0 @/tmp/parameters @/tmp/more file5
 $ java Main file0 -verbose file1 file2 file3 file4 file5
 ----
 
-Here `file0` and `file5` are positional arguments, while `/tmp/parameters` supplies `-verbose` and `file1`–`file3` and `/tmp/more` supplies `file4`.
+JCommander replaces `@/tmp/parameters` with `-verbose file1 file2 file3` and `@/tmp/more` with `file4`. The arguments `file0` and `file5` stay where they are.
 
 A parameter file can include another parameter file by putting a reference such as `@/tmp/more` on its own line.
 Circular references are not detected and can prevent parsing from terminating.
