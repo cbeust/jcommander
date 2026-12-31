@@ -1571,7 +1571,9 @@ Assert.assertEquals(s.slave, "slave");</code></pre>
 <h2 id="_syntax">9. @ syntax</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>JCommander supports the @ syntax, which allows you to put all your options into a file and pass this file as parameter:</p>
+<p>JCommander supports the <code>@</code> syntax, which lets you put your options and arguments into a parameter file and pass that file on the command line with <code>@path</code>.
+JCommander replaces each <code>@path</code> with the contents of the file in place, so you can mix one or more parameter files with command-line arguments.
+For example, suppose <code>/tmp/parameters</code> contains the following lines.</p>
 </div>
 <div id="app-listing" class="listingblock">
 <div class="title">/tmp/parameters</div>
@@ -1582,10 +1584,30 @@ file2
 file3</code></pre>
 </div>
 </div>
+<div class="paragraph">
+<p>If <code>/tmp/more</code> contains <code>file4</code>, these two commands are equivalent.</p>
+</div>
 <div class="listingblock">
 <div class="content">
-<pre class="prettyprint highlight"><code data-lang="bash">$ java Main @/tmp/parameters</code></pre>
+<pre class="prettyprint highlight"><code data-lang="bash">$ java Main file0 @/tmp/parameters @/tmp/more file5
+$ java Main file0 -verbose file1 file2 file3 file4 file5</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>JCommander replaces <code>@/tmp/parameters</code> with <code>-verbose file1 file2 file3</code> and <code>@/tmp/more</code> with <code>file4</code>. The arguments <code>file0</code> and <code>file5</code> stay where they are.</p>
+</div>
+<div class="paragraph">
+<p>A parameter file can include another parameter file by putting a reference such as <code>@/tmp/more</code> on its own line.
+Circular references are not detected and can prevent parsing from terminating.</p>
+</div>
+<div class="paragraph">
+<p>JCommander trims each line and skips blank lines and lines starting with <code>#</code>.
+It splits each remaining line at the first whitespace character, so <code>-name Ada Lovelace</code> supplies two arguments, <code>-name</code> and <code>Ada Lovelace</code>.</p>
+</div>
+<div class="paragraph">
+<p>By default, a single-valued option can be specified only once: if a parameter file sets <code>-name</code> and the command line specifies <code>-name</code> again, JCommander raises a <code>ParameterException</code>.
+To override a value from a parameter file with a command-line value, call <code>allowParameterOverwriting(true)</code> on the builder, unless the option has <code>forceNonOverwritable = true</code>.
+For example, with <code>allowParameterOverwriting(true)</code>, if <code>/tmp/parameters</code> contains <code>-name Ada</code> and you pass <code>@/tmp/parameters -name Grace</code> on the command line, <code>name</code> ends up as <code>Grace</code> because <code>-name Grace</code> is specified last; reversing the order to <code>-name Grace @/tmp/parameters</code> would choose <code>Ada</code>; without it, the repeated <code>-name</code> raises a <code>ParameterException</code>.</p>
 </div>
 </div>
 </div>

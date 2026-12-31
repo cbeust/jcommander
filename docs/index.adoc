@@ -688,7 +688,9 @@ Assert.assertEquals(s.slave, "slave");
 
 == @ syntax
 
-JCommander supports the @ syntax, which allows you to put all your options into a file and pass this file as parameter:
+JCommander supports the `@` syntax, which lets you put your options and arguments into a parameter file and pass that file on the command line with `@path`.
+JCommander replaces each `@path` with the contents of the file in place, so you can mix one or more parameter files with command-line arguments.
+For example, suppose `/tmp/parameters` contains the following lines.
 
 [[app-listing]]
 [source,bash]
@@ -700,10 +702,25 @@ file2
 file3
 ----
 
+If `/tmp/more` contains `file4`, these two commands are equivalent.
+
 [source,bash]
 ----
-$ java Main @/tmp/parameters
+$ java Main file0 @/tmp/parameters @/tmp/more file5
+$ java Main file0 -verbose file1 file2 file3 file4 file5
 ----
+
+JCommander replaces `@/tmp/parameters` with `-verbose file1 file2 file3` and `@/tmp/more` with `file4`. The arguments `file0` and `file5` stay where they are.
+
+A parameter file can include another parameter file by putting a reference such as `@/tmp/more` on its own line.
+Circular references are not detected and can prevent parsing from terminating.
+
+JCommander trims each line and skips blank lines and lines starting with `#`.
+It splits each remaining line at the first whitespace character, so `-name Ada Lovelace` supplies two arguments, `-name` and `Ada Lovelace`.
+
+By default, a single-valued option can be specified only once: if a parameter file sets `-name` and the command line specifies `-name` again, JCommander raises a `ParameterException`.
+To override a value from a parameter file with a command-line value, call `allowParameterOverwriting(true)` on the builder, unless the option has `forceNonOverwritable = true`.
+For example, with `allowParameterOverwriting(true)`, if `/tmp/parameters` contains `-name Ada` and you pass `@/tmp/parameters -name Grace` on the command line, `name` ends up as `Grace` because `-name Grace` is specified last; reversing the order to `-name Grace @/tmp/parameters` would choose `Ada`; without it, the repeated `-name` raises a `ParameterException`.
 
 == Arities (multiple values for parameters)
 
