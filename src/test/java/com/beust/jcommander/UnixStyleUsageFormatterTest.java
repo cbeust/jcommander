@@ -22,6 +22,29 @@ public class UnixStyleUsageFormatterTest {
     }
 
     @Test
+    public void explainRequiredMarkerWithoutChangingOptionAlignment() {
+        class Options {
+            @Parameter(names = "--alpha", description = "Alpha", required = true)
+            String alpha;
+            @Parameter(names = "--beta", description = "Beta", required = true)
+            String beta;
+            @Parameter(names = "--other", description = "Other")
+            String other;
+        }
+        JCommander jc = JCommander.newBuilder().addObject(new Options()).build();
+        StringBuilder out = new StringBuilder();
+        new UnixStyleUsageFormatter(jc).usage(out);
+
+        assertThat(out.toString()).isEqualTo("""
+                Usage: <main class> [options]
+                  Options: (* = required)
+                  * --alpha Alpha
+                  * --beta  Beta
+                    --other Other
+                """);
+    }
+
+    @Test
     public void testOutputFormat() {
         class ArgsTemplate {
             @Parameter(names = {"--a", "-a"})
