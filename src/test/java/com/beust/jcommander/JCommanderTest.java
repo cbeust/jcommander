@@ -762,6 +762,44 @@ public class JCommanderTest {
         assertThat(command.colors).hasSize(1);
     }
 
+    private static final class AliasedColorConverter implements IStringConverter<Color> {
+        @Override
+        public Color convert(String value) {
+            if ("azure".equals(value)) return Color.BLUE;
+            if ("reserved".equals(value)) throw new ParameterException("Reserved color");
+            return Color.valueOf(value);
+        }
+    }
+
+    private static final class ColorListArgs {
+        @Parameter(names = "--colors", converter = AliasedColorConverter.class)
+        List<Color> colors;
+    }
+
+    @Test
+    public void enumListAcceptsConverterAliases() {
+        ColorListArgs args = new ColorListArgs();
+        JCommander.newBuilder().addObject(args).build().parse("--colors", "azure,RED");
+        assertThat(args.colors).containsExactly(Color.BLUE, Color.RED);
+    }
+
+    @Test
+    public void enumListReportsTheInvalidItemAndKeepsTheCause() {
+        JCommander jc = JCommander.newBuilder().addObject(new ColorListArgs()).build();
+        ParameterException error = catchThrowableOfType(ParameterException.class,
+                () -> jc.parse("--colors", "azure,unknown"));
+        assertThat(error).hasMessageContaining("--colors").hasMessageContaining("unknown")
+                .hasMessageNotContaining("azure").hasCauseInstanceOf(IllegalArgumentException.class);
+        assertThat(error.getJCommander()).isSameAs(jc);
+    }
+
+    @Test
+    public void enumListPreservesConverterParameterException() {
+        JCommander jc = JCommander.newBuilder().addObject(new ColorListArgs()).build();
+        assertThatThrownBy(() -> jc.parse("--colors", "reserved"))
+                .isInstanceOf(ParameterException.class).hasMessage("Reserved color").hasNoCause();
+    }
+
     public void enumArgs() {
         ArgsEnum args = new ArgsEnum();
         String[] argv = {"-choice", "ONE", "-choices", "ONE", "Two"};
