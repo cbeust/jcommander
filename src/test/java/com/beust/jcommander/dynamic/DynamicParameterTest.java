@@ -2,10 +2,14 @@ package com.beust.jcommander.dynamic;
 
 import com.beust.jcommander.DynamicParameter;
 import com.beust.jcommander.JCommander;
+import com.beust.jcommander.Parameter;
+import com.beust.jcommander.ParameterDescription;
 import com.beust.jcommander.ParameterException;
 import com.beust.jcommander.internal.Maps;
 import org.testng.annotations.Test;
 
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.WildcardType;
 import java.util.HashMap;
 import java.util.Hashtable;
 import java.util.Map;
@@ -36,6 +40,53 @@ public class DynamicParameterTest {
     DSimple ds = new DSimple();
     new JCommander(ds).parse(parameters);
     assertThat(ds.params).isEqualTo(Maps.newHashMap("a", "b", "c", "d"));
+  }
+
+  public void descriptionsExposeOpaqueKeysAndPublicValuesForOptionsAndDynamicParameters()
+      throws NoSuchMethodException {
+    class Args {
+      @Parameter(names = {"-n", "--name"})
+      String name;
+
+      @DynamicParameter(names = "-D")
+      Map<String, String> properties = new HashMap<>();
+    }
+
+    JCommander jc = new JCommander(new Args());
+    jc.parse("-n", "example", "-Dkey=value");
+
+    ParameterizedType returnType = (ParameterizedType) JCommander.class
+        .getMethod("getDescriptions").getGenericReturnType();
+    assertThat(returnType.getRawType()).isEqualTo(Map.class);
+    assertThat(returnType.getActualTypeArguments()[1]).isEqualTo(ParameterDescription.class);
+    assertThat(returnType.getActualTypeArguments()[0]).isInstanceOf(WildcardType.class);
+    WildcardType keyType = (WildcardType) returnType.getActualTypeArguments()[0];
+    assertThat(keyType.getUpperBounds()).containsExactly(Object.class);
+    assertThat(keyType.getLowerBounds()).isEmpty();
+
+    Map<?, ParameterDescription> descriptions = jc.getDescriptions();
+    assertThat(descriptions).hasSize(3);
+    assertThat(descriptions.keySet().stream().map(key -> key.toString()).count()).isEqualTo(3);
+
+    ParameterDescription optionDescription = descriptions.values().stream()
+        .filter(description -> description.getNames().contains("-n"))
+        .findFirst()
+        .orElseThrow();
+    assertThat(optionDescription.getNames()).contains("-n").contains("--name");
+    assertThat(optionDescription.isDynamicParameter()).isFalse();
+    assertThat(descriptions.values().stream()
+        .filter(description -> description == optionDescription)
+        .count()).isEqualTo(2);
+
+    ParameterDescription dynamicDescription = descriptions.values().stream()
+        .filter(ParameterDescription::isDynamicParameter)
+        .findFirst()
+        .orElseThrow();
+    assertThat(dynamicDescription.getNames()).isEqualTo("-D");
+    assertThat(dynamicDescription).isNotSameAs(optionDescription);
+    assertThat(descriptions.values().stream()
+        .filter(description -> description == dynamicDescription)
+        .count()).isEqualTo(1);
   }
 
   public void simpleWithSpaces() {

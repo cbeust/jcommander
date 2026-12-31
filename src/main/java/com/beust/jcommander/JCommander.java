@@ -1186,7 +1186,7 @@ public class JCommander {
         return options;
     }
 
-    public Map<IKey, ParameterDescription> getDescriptions() {
+    public Map<?, ParameterDescription> getDescriptions() {
         return descriptions;
     }
 
