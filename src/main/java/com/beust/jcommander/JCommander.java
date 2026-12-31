@@ -358,6 +358,9 @@ public class JCommander {
     }
 
     private void parse(boolean validate, String... args) {
+        if (descriptions == null) createDescriptions();
+        // This includes the commands, so they must not do it again when they parse their own arguments
+        initializeDefaultValues();
         parse(validate, args, args);
     }
 
@@ -366,7 +369,6 @@ public class JCommander {
             + String.join(" ", args) + "\"\n  with:" + Strings.join(" ", objects.toArray()));
 
         if (descriptions == null) createDescriptions();
-        initializeDefaultValues();
         parseValues(expandArgs(args), alignOriginals(args, originals), validate);
         if (validate) validateOptions();
     }
