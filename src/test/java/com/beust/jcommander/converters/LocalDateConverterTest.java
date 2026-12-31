@@ -37,7 +37,10 @@ public class LocalDateConverterTest {
   public static Object[][] unsupported() {
     return new Object[][]{
             {"2023:05:11"},
-            {"asd"}
+            {"asd"},
+            {"31-02-2026"},
+            {"29-02-2023"},
+            {"31-04-2026"}
     };
   }
 }
