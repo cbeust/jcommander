@@ -688,7 +688,8 @@ Assert.assertEquals(s.slave, "slave");
 
 == @ syntax
 
-JCommander expands each `@file` in place, so you can mix several files with command-line arguments.
+JCommander supports the `@` syntax, which lets you put your options and arguments into a parameter file and pass that file on the command line with `@path`.
+JCommander replaces each `@path` with the contents of the file in place, so you can mix one or more parameter files with command-line arguments.
 For example, suppose `/tmp/parameters` contains the following lines.
 
 [[app-listing]]
@@ -705,19 +706,21 @@ If `/tmp/more` contains `file4`, these two commands are equivalent.
 
 [source,bash]
 ----
-$ java Main before @/tmp/parameters @/tmp/more after
-$ java Main before -verbose file1 file2 file3 file4 after
+$ java Main file0 @/tmp/parameters @/tmp/more file5
+$ java Main file0 -verbose file1 file2 file3 file4 file5
 ----
 
-A file can include another file by putting a reference such as `@/tmp/more` on its own line.
-Avoid circular references.
+Here `file0` and `file5` are positional arguments, while `/tmp/parameters` supplies `-verbose` and `file1`–`file3` and `/tmp/more` supplies `file4`.
+
+A parameter file can include another parameter file by putting a reference such as `@/tmp/more` on its own line.
+Circular references are not detected and can prevent parsing from terminating.
 
 JCommander trims each line and skips blank lines and lines starting with `#`.
 It splits each remaining line at the first whitespace character, so `-name Ada Lovelace` supplies two arguments, `-name` and `Ada Lovelace`.
 
-The usual rules for repeated options apply.
-For example, if a file sets a single-valued string option `-name`, specifying it again on the command line raises a `ParameterException` by default.
-To let the later value override the earlier one, call `allowParameterOverwriting(true)` on the builder, unless the option has `forceNonOverwritable = true`.
+By default, a single-valued option can be specified only once: if a parameter file sets `-name` and the command line specifies `-name` again, JCommander raises a `ParameterException`.
+To override a value from a parameter file with a command-line value, call `allowParameterOverwriting(true)` on the builder, unless the option has `forceNonOverwritable = true`.
+For example, with `allowParameterOverwriting(true)`, if `/tmp/parameters` contains `-name Ada` and you pass `@/tmp/parameters -name Grace` on the command line, `name` ends up as `Grace` because `-name Grace` is specified last; reversing the order to `-name Grace @/tmp/parameters` would choose `Ada`; without it, the repeated `-name` raises a `ParameterException`.
 
 == Arities (multiple values for parameters)
 
