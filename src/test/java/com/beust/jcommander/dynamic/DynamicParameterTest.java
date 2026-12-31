@@ -97,6 +97,47 @@ public class DynamicParameterTest {
     simple("-Da=b", "-Dc=d");
   }
 
+  public void caseInsensitiveDynamicOptionsWithAndWithoutSpaces() {
+    class Args {
+      @DynamicParameter(names = {"-D", "--Define"})
+      Map<String, String> params = new HashMap<>();
+    }
+    for (String[] parameters : new String[][] {
+        {"-d", "KeY=VaL=Rest", "--dEFine", "Alias=MiXeD"},
+        {"-dKeY=VaL=Rest", "--dEFineAlias=MiXeD"}
+    }) {
+      Args args = new Args();
+      JCommander jc = new JCommander(args);
+      jc.setCaseSensitiveOptions(false);
+      jc.parse(parameters);
+      assertThat(args.params).isEqualTo(Map.of("KeY", "VaL=Rest", "Alias", "MiXeD"));
+    }
+  }
+
+  public void dynamicOptionsRemainCaseSensitiveByDefault() {
+    DSimple args = new DSimple();
+    assertThatThrownBy(() -> new JCommander(args).parse("-dKeY=VaL"))
+        .isInstanceOf(ParameterException.class);
+    assertThat(args.params).isEmpty();
+  }
+
+  public void caseInsensitiveDynamicOptionsPreserveTheOriginalPrefixLength() {
+    class Args {
+      @DynamicParameter(names = {"-\u0130", "--i\u0307", "--\u03bf\u03c2"})
+      Map<String, String> params = new HashMap<>();
+    }
+    for (String[] parameters : new String[][] {
+        {"-i\u0307", "Long=VoL", "--\u0130", "Short=VaL", "--\u039f\u03a3", "Sigma=MiXeD"},
+        {"-i\u0307Long=VoL", "--\u0130Short=VaL", "--\u039f\u03a3Sigma=MiXeD"}
+    }) {
+      Args args = new Args();
+      JCommander jc = new JCommander(args);
+      jc.setCaseSensitiveOptions(false);
+      jc.parse(parameters);
+      assertThat(args.params).isEqualTo(Map.of("Long", "VoL", "Short", "VaL", "Sigma", "MiXeD"));
+    }
+  }
+
   private static class RequiredAttributes {
     @DynamicParameter(names = {"-t", "--attribute"}, required = true)
     private Map<String, String> attributes;
