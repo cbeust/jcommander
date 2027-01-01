@@ -147,7 +147,7 @@ public class DefaultUsageFormatter implements IUsageFormatter {
         }
 
         if (hasCommands) {
-            mainLine.append(indent).append(" [command] [command options]");
+            mainLine.append(" [command] [command options]");
         }
 
         if (commander.getMainParameter() != null && commander.getMainParameter().getDescription() != null) {

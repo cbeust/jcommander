@@ -501,6 +501,37 @@ public class DefaultUsageFormatterTest {
     }
 
     @Test
+    public void nestedCommandUsageDoesNotDuplicateIndent() {
+        class Arg {
+        }
+        @Parameters(commandDescription = "command a")
+        class ArgCommandA {
+            @Parameter(names = "-x", description = "x parameter")
+            int x;
+        }
+        @Parameters(commandDescription = "command b")
+        class ArgCommandB {
+            @Parameter(names = "-y", description = "y parameter")
+            int y;
+        }
+
+        JCommander jc = JCommander.newBuilder()
+                .addObject(new Arg())
+                .build();
+        jc.setColumnSize(100);
+        jc.addCommand("a", new ArgCommandA());
+
+        // b is a sub-command of a
+        jc.getCommands().get("a").addCommand("b", new ArgCommandB());
+
+        StringBuilder sb = new StringBuilder();
+        jc.getUsageFormatter().usage(sb);
+
+        String[] lines = sb.toString().split("\n", -1);
+        assertThat(lines).contains("      Usage: a [options] [command] [command options]");
+    }
+
+    @Test
     public void emptyStringAsDefault() {
         class Arg {
             @Parameter(names = "-x")
