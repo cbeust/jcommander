@@ -21,6 +21,7 @@ package com.beust.jcommander.command;
 import com.beust.jcommander.ArgsValidate2;
 import com.beust.jcommander.JCommander;
 import com.beust.jcommander.ParameterException;
+import com.beust.jcommander.Parameters;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import org.testng.annotations.Test;
@@ -29,6 +30,32 @@ import java.io.File;
 import java.util.List;
 
 public class CommandTest {
+  @Test
+  public void builderRegistersCommandsInIterationOrder() {
+    @Parameters(commandNames = "remove")
+    class RemoveCommand {}
+
+    NamedCommandAdd add = new NamedCommandAdd();
+    Iterable<Object> commands = () -> List.of(new RemoveCommand(), add).iterator();
+    JCommander jc = JCommander.newBuilder().addCommands(commands).build();
+
+    assertThat(jc.getCommands().keySet()).containsExactly("remove", "add");
+    jc.parse("add", "-i", "A.java");
+    assertThat(jc.getParsedCommand()).isEqualTo("add");
+    assertThat(add.interactive).isTrue();
+    assertThat(add.patterns).containsExactly("A.java");
+  }
+
+  @Test
+  public void builderAcceptsEmptyCommands() {
+    assertThat(JCommander.newBuilder().addCommands(List.of()).build().getCommands()).isEmpty();
+  }
+
+  @Test(expectedExceptions = ParameterException.class)
+  public void builderRejectsUnnamedCommands() {
+    JCommander.newBuilder().addCommands(List.of(new CommandAdd()));
+  }
+
   @Test
   public void namedCommandTest1() {
     CommandMain cm = new CommandMain();
