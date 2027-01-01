@@ -20,9 +20,9 @@ package com.beust.jcommander.defaultprovider;
 
 import com.beust.jcommander.IDefaultProvider;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Function;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static java.util.Objects.requireNonNull;
 
@@ -46,7 +46,7 @@ public final class EnvironmentVariableDefaultProvider implements IDefaultProvide
 
     private final String environmentVariableValue;
 
-    private final String optionPrefixesPattern;
+    private final String optionPrefixes;
 
     /**
      * Creates a default provider reading the environment variable {@code JCOMMANDER_OPTS} using the prefixes pattern {@code -/}.
@@ -79,25 +79,87 @@ public final class EnvironmentVariableDefaultProvider implements IDefaultProvide
      */
     EnvironmentVariableDefaultProvider(final String environmentVariableName, final String optionPrefixes, final Function<String, String> resolver) {
         this.environmentVariableValue = resolver.apply(environmentVariableName);
-        this.optionPrefixesPattern = Pattern.quote(requireNonNull(optionPrefixes));
+        this.optionPrefixes = requireNonNull(optionPrefixes);
     }
 
     @Override
     public final String getDefaultValueFor(final String optionName) {
         if (this.environmentVariableValue == null)
             return null;
-        final Matcher matcher = Pattern
-                .compile("(?:(?:.*\\s+)|(?:^))(" + Pattern.quote(optionName) + ")(?=\\s|$)\\s*((?:'[^']*(?='))|(?:\"[^\"]*(?=\"))|(?:[^" + this.optionPrefixesPattern + "\\s]\\S*))?.*")
-                .matcher(this.environmentVariableValue);
-        if (!matcher.matches())
+        final List<Token> tokens = tokenize(this.environmentVariableValue);
+        int optionIndex = -1;
+        for (int i = 0; i < tokens.size(); i++) {
+            final Token token = tokens.get(i);
+            if (!token.quoted && token.text.equals(optionName))
+                optionIndex = i;
+        }
+        if (optionIndex < 0)
             return null;
-        String value = matcher.group(2);
-        if (value == null)
+        if (optionIndex + 1 >= tokens.size())
             return "true";
-        final char firstCharacter = value.charAt(0);
-        if (firstCharacter == '\'' || firstCharacter == '"')
-            value = value.substring(1);
-        return value;
+        final Token value = tokens.get(optionIndex + 1);
+        if (!value.quoted && !value.text.isEmpty() && this.optionPrefixes.indexOf(value.text.charAt(0)) >= 0)
+            return "true";
+        return value.text;
+    }
+
+    /**
+     * Splits the environment variable value into tokens, treating whitespace inside single or double quotes as part of
+     * the token instead of a token separator.
+     */
+    private static List<Token> tokenize(final String input) {
+        final List<Token> tokens = new ArrayList<>();
+        final int length = input.length();
+        int index = 0;
+        while (index < length) {
+            while (index < length && Character.isWhitespace(input.charAt(index)))
+                index++;
+            if (index >= length)
+                break;
+            final int tokenStart = index;
+            final StringBuilder text = new StringBuilder();
+            boolean quoted = false;
+            while (index < length && !Character.isWhitespace(input.charAt(index))) {
+                final char current = input.charAt(index);
+                if (index == tokenStart && (current == '\'' || current == '"')) {
+                    quoted = true;
+                    final int closingQuote = input.indexOf(current, index + 1);
+                    if (closingQuote < 0) {
+                        // Unclosed quote: strip the opening quote, read until the first whitespace,
+                        // and allow subsequent tokens (including options) to be parsed normally.
+                        index++;
+                        while (index < length && !Character.isWhitespace(input.charAt(index))) {
+                            text.append(input.charAt(index));
+                            index++;
+                        }
+                    } else {
+                        text.append(input, index + 1, closingQuote);
+                        index = closingQuote + 1;
+                        // Ignore any non-whitespace suffix attached to the closing quote so it is not
+                        // mistaken for an option; tokenization resumes after the next whitespace.
+                        while (index < length && !Character.isWhitespace(input.charAt(index)))
+                            index++;
+                    }
+                    break;
+                } else {
+                    text.append(current);
+                    index++;
+                }
+            }
+            tokens.add(new Token(text.toString(), quoted));
+        }
+        return tokens;
+    }
+
+    private static final class Token {
+        private final String text;
+
+        private final boolean quoted;
+
+        private Token(final String text, final boolean quoted) {
+            this.text = text;
+            this.quoted = quoted;
+        }
     }
 
 }
