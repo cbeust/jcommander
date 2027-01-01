@@ -28,10 +28,20 @@ public class EnumConverter<T extends Enum<T>> implements IStringConverter<T> {
 
   @Override
   public T convert(String value) {
+    String upperValue = value.toUpperCase(Locale.ROOT);
     for (T constant : EnumSet.allOf(clazz)) {
       // the toString method may be overridden, causing what is printed (or what user types) is different from it's declared name
-      if (constant.name().equals(value) || constant.name().equals(value.toUpperCase(Locale.ROOT))
-          || constant.toString().equals(value) || constant.toString().equals(value.toUpperCase(Locale.ROOT))) {
+      if (constant.name().equals(value) || constant.name().equals(upperValue)
+          || constant.toString().equals(value) || constant.toString().equals(upperValue)) {
+        return constant;
+      }
+    }
+    // Fallback for mixed-case enum names / toString labels: only tried after every exact and
+    // upper-case normalized match above, so existing resolution precedence is preserved.
+    String lowerValue = value.toLowerCase(Locale.ROOT);
+    for (T constant : EnumSet.allOf(clazz)) {
+      if (constant.name().toLowerCase(Locale.ROOT).equals(lowerValue)
+          || constant.toString().toLowerCase(Locale.ROOT).equals(lowerValue)) {
         return constant;
       }
     }
