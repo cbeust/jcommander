@@ -258,6 +258,12 @@ Then, all you need to do is declare your field with the correct type and specify
 File file;
 ----
 
+If you declare `FileConverter` inside your argument class, make it `static`.
+A non-static inner class needs an instance of the enclosing class, which JCommander cannot supply.
+
+JCommander looks for a constructor that takes a single `String` and passes it the option name (here, `-file`).
+If there is no such constructor, JCommander looks for a no-argument constructor.
+
 JCommander ships with a few common converters (for more info please see the implementations of `IStringConverter`).
 
 ===== Note
