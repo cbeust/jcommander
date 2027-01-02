@@ -122,6 +122,13 @@ public class DynamicParameterTest {
   }
 
   public void caseInsensitiveDynamicOptionsPreserveTheOriginalPrefixLength() {
+    // Names whose lowercase form has a different length than the original, so the
+    // compact form can't be split at the declared name's length:
+    //   \u0130 (capital I with dot above) lowercases to "i" + \u0307 (combining dot above),
+    //   i.e. one char becomes two. "-\u0130" must match "-i\u0307Long" and vice versa.
+    //   \u03a3 (capital sigma) lowercases to \u03c3 on its own but to the final sigma \u03c2
+    //   at the end of a word, so "--\u039f\u03a3" only matches "--\u03bf\u03c2" when the
+    //   prefix is lowercased as a whole rather than character by character.
     class Args {
       @DynamicParameter(names = {"-\u0130", "--i\u0307", "--\u03bf\u03c2"})
       Map<String, String> params = new HashMap<>();
