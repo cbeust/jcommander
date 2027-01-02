@@ -248,6 +248,7 @@ public class JCommander {
      * @param object The arg object expected to contain {@link Parameter} annotations.
      * @param bundle The bundle to use for the descriptions. Can be null.
      * @param args The arguments to parse (optional).
+     * @throws ParameterException if the arguments cannot be parsed or fail validation
      */
     public JCommander(Object object, @Nullable  ResourceBundle bundle, String... args) {
         this();
@@ -264,6 +265,7 @@ public class JCommander {
     /**
      * @param object The arg object expected to contain {@link Parameter} annotations.
      * @param args The arguments to parse (optional).
+     * @throws ParameterException if the arguments cannot be parsed or fail validation
      *
      * @deprecated Construct a JCommander instance first and then call parse() on it.
      */
@@ -340,6 +342,8 @@ public class JCommander {
 
     /**
      * Parse and validate the command line parameters.
+     *
+     * @throws ParameterException if the arguments cannot be parsed or fail validation
      */
     public void parse(String... args) {
         try {
@@ -352,6 +356,8 @@ public class JCommander {
 
     /**
      * Parse the command line parameters without validating them.
+     *
+     * @throws ParameterException if parsing fails, for example when an option is missing its value
      */
     public void parseWithoutValidation(String... args) {
         parse(false /* no validation */, args);
