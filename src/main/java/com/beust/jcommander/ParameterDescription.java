@@ -284,7 +284,12 @@ public class ParameterDescription {
         finalValue = convertedValue;
       }
     }
-    if (! isDefault) assigned = true;
+    if (isDefault) {
+      // Values of dynamic parameters are collected in the map held by the field
+      defaultObject = isDynamicParameter() ? parameterized.get(object) : finalValue;
+    } else {
+      assigned = true;
+    }
 
     this.value = finalValue;
 

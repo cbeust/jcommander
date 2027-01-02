@@ -905,9 +905,9 @@ public class JCommander {
                 fields.get(parameterDescription.getParameterized()).setAssigned(true);
             }
 
-            // if the parameter has a default value (not the one assigned by DefaultProvider
-            // but the one assigned on the variable initialization), make it as assigned and
-            // remove it from the list of parameters to be required
+            // if the parameter has a default value (assigned on the variable initialization
+            // or by DefaultProvider), make it as assigned and remove it from the list of
+            // parameters to be required
             if (parameterDescription.getDefault() != null && !parameterDescription.getParameterized().getType().isPrimitive()) {
                 requiredFields.remove(parameterDescription.getParameterized());
             }
