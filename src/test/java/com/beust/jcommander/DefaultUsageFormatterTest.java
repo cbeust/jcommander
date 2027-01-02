@@ -553,4 +553,46 @@ public class DefaultUsageFormatterTest {
             """;
         assertThat(sb.toString()).isEqualTo(expected);
     }
+
+    @Test
+    public void defaultsFromDefaultProviderAreShown() {
+        class Arg {
+            @Parameter(names = "--host")
+            String host;
+
+            @Parameter(names = "--port")
+            int port = 80;
+
+            @Parameter(names = "--tags")
+            List<String> tags;
+
+            @DynamicParameter(names = "-D")
+            Map<String, String> properties;
+        }
+        Map<String, String> defaults = Map.of(
+                "--host", "example.org", "--port", "8080", "--tags", "x,y", "-D", "a=b");
+        JCommander jc = JCommander.newBuilder()
+                .addObject(new Arg())
+                .defaultProvider(defaults::get)
+                .build();
+        jc.parse("--port", "1", "--tags", "z");
+        StringBuilder sb = new StringBuilder();
+        jc.getUsageFormatter().usage(sb);
+
+        String expected = """
+            Usage: <main class> [options]
+
+              Options:
+                --host
+                  Default: example.org
+                --port
+                  Default: 8080
+                --tags
+                  Default: [x, y]
+                -D
+                  Syntax: -Dkey=value
+                  Default: {a=b}
+            """;
+        assertThat(sb.toString()).isEqualTo(expected);
+    }
 }
