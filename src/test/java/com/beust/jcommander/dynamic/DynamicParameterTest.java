@@ -97,6 +97,54 @@ public class DynamicParameterTest {
     simple("-Da=b", "-Dc=d");
   }
 
+  public void caseInsensitiveDynamicOptionsWithAndWithoutSpaces() {
+    class Args {
+      @DynamicParameter(names = {"-D", "--Define"})
+      Map<String, String> params = new HashMap<>();
+    }
+    for (String[] parameters : new String[][] {
+        {"-d", "KeY=VaL=Rest", "--dEFine", "Alias=MiXeD"},
+        {"-dKeY=VaL=Rest", "--dEFineAlias=MiXeD"}
+    }) {
+      Args args = new Args();
+      JCommander jc = new JCommander(args);
+      jc.setCaseSensitiveOptions(false);
+      jc.parse(parameters);
+      assertThat(args.params).isEqualTo(Map.of("KeY", "VaL=Rest", "Alias", "MiXeD"));
+    }
+  }
+
+  public void dynamicOptionsRemainCaseSensitiveByDefault() {
+    DSimple args = new DSimple();
+    assertThatThrownBy(() -> new JCommander(args).parse("-dKeY=VaL"))
+        .isInstanceOf(ParameterException.class);
+    assertThat(args.params).isEmpty();
+  }
+
+  public void caseInsensitiveDynamicOptionsPreserveTheOriginalPrefixLength() {
+    // Names whose lowercase form has a different length than the original, so the
+    // compact form can't be split at the declared name's length:
+    //   \u0130 (capital I with dot above) lowercases to "i" + \u0307 (combining dot above),
+    //   i.e. one char becomes two. "-\u0130" must match "-i\u0307Long" and vice versa.
+    //   \u03a3 (capital sigma) lowercases to \u03c3 on its own but to the final sigma \u03c2
+    //   at the end of a word, so "--\u039f\u03a3" only matches "--\u03bf\u03c2" when the
+    //   prefix is lowercased as a whole rather than character by character.
+    class Args {
+      @DynamicParameter(names = {"-\u0130", "--i\u0307", "--\u03bf\u03c2"})
+      Map<String, String> params = new HashMap<>();
+    }
+    for (String[] parameters : new String[][] {
+        {"-i\u0307", "Long=VoL", "--\u0130", "Short=VaL", "--\u039f\u03a3", "Sigma=MiXeD"},
+        {"-i\u0307Long=VoL", "--\u0130Short=VaL", "--\u039f\u03a3Sigma=MiXeD"}
+    }) {
+      Args args = new Args();
+      JCommander jc = new JCommander(args);
+      jc.setCaseSensitiveOptions(false);
+      jc.parse(parameters);
+      assertThat(args.params).isEqualTo(Map.of("Long", "VoL", "Short", "VaL", "Sigma", "MiXeD"));
+    }
+  }
+
   private static class RequiredAttributes {
     @DynamicParameter(names = {"-t", "--attribute"}, required = true)
     private Map<String, String> attributes;

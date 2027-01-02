@@ -517,14 +517,39 @@ public class JCommander {
         for (ParameterDescription pd : descriptions.values()) {
             if (pd.isDynamicParameter()) {
                 for (String name : pd.getParameter().names()) {
-                    if (arg.startsWith(name) && !arg.equals(name) && arg.contains(pd.getParameter().getAssignment())) {
-                        return List.of(name, arg.substring(name.length()));
+                    int prefixLength = dynamicArgPrefixLength(arg, name);
+                    if (prefixLength >= 0 && prefixLength < arg.length() && arg.contains(pd.getParameter().getAssignment())) {
+                        return List.of(name, arg.substring(prefixLength));
                     }
                 }
             }
         }
 
         return List.of(arg);
+    }
+
+    private int dynamicArgPrefixLength(String arg, String name) {
+        if (arg.startsWith(name)) {
+            return name.length();
+        }
+        if (options.caseSensitiveOptions) {
+            return -1;
+        }
+
+        // Lowercasing can expand a character. Find the original prefix by its folded length,
+        // then compare that prefix as a whole (case mapping may depend on context).
+        String normalizedName = Strings.toLowerCase(name);
+        int end = 0;
+        int normalizedLength = 0;
+        while (end < arg.length() && normalizedLength < normalizedName.length()) {
+            int codePoint = arg.codePointAt(end);
+            int next = end + Character.charCount(codePoint);
+            normalizedLength += codePoint < 128 ? 1 : Strings.toLowerCase(arg.substring(end, next)).length();
+            end = next;
+        }
+
+        return normalizedLength == normalizedName.length()
+                && Strings.toLowerCase(arg.substring(0, end)).equals(normalizedName) ? end : -1;
     }
 
     private boolean matchArg(String arg, IKey key) {
