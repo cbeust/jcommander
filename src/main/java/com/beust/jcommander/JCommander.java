@@ -358,6 +358,9 @@ public class JCommander {
     }
 
     private void parse(boolean validate, String... args) {
+        if (descriptions == null) createDescriptions();
+        // This includes the commands, so they must not do it again when they parse their own arguments
+        initializeDefaultValues();
         parse(validate, args, args);
     }
 
@@ -366,7 +369,6 @@ public class JCommander {
             + String.join(" ", args) + "\"\n  with:" + Strings.join(" ", objects.toArray()));
 
         if (descriptions == null) createDescriptions();
-        initializeDefaultValues();
         parseValues(expandArgs(args), alignOriginals(args, originals), validate);
         if (validate) validateOptions();
     }
@@ -1480,6 +1482,9 @@ public class JCommander {
 
         if (converter == null) {
             converter = tryInstantiateConverter(optionName, annotation.converter());
+            if (converter != null && type.isEnum() && Collection.class.isAssignableFrom(parameterized.getType())) {
+                return convertEnumElement(converter, optionName, value);
+            }
         }
         if (converter == null) {
             converter = findConverterInstance(annotation, type, optionName);
@@ -1495,6 +1500,16 @@ public class JCommander {
             converter = new StringConverter();
         }
         return converter.convert(value);
+    }
+
+    private static Object convertEnumElement(IStringConverter<?> converter, String optionName, String value) {
+        try {
+            return converter.convert(value);
+        } catch (IllegalArgumentException e) {
+            String reason = e.getMessage();
+            String detail = reason == null || reason.isEmpty() ? "" : " (" + reason + ")";
+            throw new ParameterException("Invalid value '" + value + "' for " + optionName + detail, e);
+        }
     }
 
     private IStringConverter<?> collectionConverter(final Parameterized parameterized, Parameter annotation,

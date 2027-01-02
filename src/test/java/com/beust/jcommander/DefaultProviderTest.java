@@ -233,6 +233,66 @@ public class DefaultProviderTest {
     assertThat(args.values).isEqualTo(Map.of("answer", "42"));
   }
 
+  @Test
+  public void defaultProviderAddsCollectionValuesOfCommandsOnce() {
+    class Args {
+      @Parameter(names = "--label")
+      List<String> labels;
+    }
+    Args main = new Args();
+    Args command = new Args();
+    Args subCommand = new Args();
+    Args unusedCommand = new Args();
+    JCommander jc = JCommander.newBuilder()
+        .addObject(main)
+        .addCommand("add", command)
+        .addCommand("other", unusedCommand)
+        .defaultProvider(name -> "a,b")
+        .build();
+    jc.findCommandByAlias("add").addCommand("sub", subCommand);
+
+    jc.parse("add", "sub");
+
+    assertThat(main.labels).isEqualTo(List.of("a", "b"));
+    assertThat(command.labels).isEqualTo(List.of("a", "b"));
+    assertThat(subCommand.labels).isEqualTo(List.of("a", "b"));
+    assertThat(unusedCommand.labels).isEqualTo(List.of("a", "b"));
+  }
+
+  @Test
+  public void commandLineValuesReplaceDefaultProviderValuesOfCommand() {
+    class Args {
+      @Parameter(names = "--label")
+      List<String> labels;
+    }
+    Args command = new Args();
+    JCommander.newBuilder()
+        .addCommand("add", command)
+        .defaultProvider(name -> "a,b")
+        .build()
+        .parse("add", "--label", "c", "--label", "a");
+
+    assertThat(command.labels).isEqualTo(List.of("c", "a"));
+  }
+
+  @Test
+  public void defaultProviderAppliesToCommandAgainWhenParsingAgain() {
+    class Args {
+      @Parameter(names = "--name")
+      String name;
+    }
+    Args command = new Args();
+    JCommander jc = JCommander.newBuilder()
+        .addCommand("add", command)
+        .defaultProvider(name -> "default")
+        .build();
+
+    jc.parse("add", "--name", "first");
+    assertThat(command.name).isEqualTo("first");
+    jc.parse("add");
+    assertThat(command.name).isEqualTo("default");
+  }
+
   private static class ArgsWithAliases {
     @Parameter(names = {"--label", "-l"}, required = true)
     List<String> labels;

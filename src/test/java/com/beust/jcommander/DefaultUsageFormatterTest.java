@@ -83,6 +83,35 @@ public class DefaultUsageFormatterTest {
     }
 
     @Test
+    public void explainRequiredMarkerOnlyForCommandsWithVisibleRequiredOptions() {
+        class GlobalOptions {
+            @Parameter(names = "--one", description = "One")
+            String one;
+            @Parameter(names = "--hidden", required = true, hidden = true)
+            String hidden;
+        }
+        class RunOptions {
+            @Parameter(names = "--alpha", description = "Alpha", required = true)
+            String alpha;
+            @Parameter(names = "--beta", description = "Beta", required = true)
+            String beta;
+        }
+        JCommander jc = JCommander.newBuilder()
+                .addObject(new GlobalOptions())
+                .addCommand("run", new RunOptions())
+                .build();
+        StringBuilder out = new StringBuilder();
+        jc.getUsageFormatter().usage(out);
+
+        assertThat(out.toString())
+                .doesNotContain("--hidden")
+                .contains("  Options:\n    --one\n")
+                .containsOnlyOnce("* = required")
+                .contains("        Options: (* = required)\n        * --alpha\n")
+                .contains("        * --beta\n");
+    }
+
+    @Test
     public void testOutputFormat() {
         class ArgsTemplate {
             @Parameter(names = {"--a", "-a"})

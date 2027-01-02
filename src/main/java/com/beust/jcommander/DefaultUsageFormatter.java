@@ -157,6 +157,14 @@ public class DefaultUsageFormatter implements IUsageFormatter {
         out.append('\n');
     }
 
+    static void appendOptionsHeader(StringBuilder out, String indent, List<ParameterDescription> parameters) {
+        out.append(indent).append("  Options:");
+        if (parameters.stream().anyMatch(pd -> pd.getParameter().required())) {
+            out.append(" (* = required)");
+        }
+        out.append('\n');
+    }
+
     /**
      * Appends the details of all parameters in the given order to the argument string builder, indenting every
      * line with indentCount-many indent.
@@ -170,7 +178,7 @@ public class DefaultUsageFormatter implements IUsageFormatter {
             List<ParameterDescription> sortedParameters) {
         if (sortedParameters.size() > 0) {
             out.append('\n');
-            out.append(indent).append("  Options:\n");
+            appendOptionsHeader(out, indent, sortedParameters);
         }
 
         for (ParameterDescription pd : sortedParameters) {
